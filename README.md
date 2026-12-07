@@ -18,4 +18,4 @@ The recovered compatibility domains and remaining limits are described in the ma
 
 ## Core DLL source update
 
-Core DLL 0.3.61.5 includes the verified height-layout corrections for packed staff positions and physical staff offsets, and retains original SCOR4 conditional editing. ScoreBASIC is excluded from the core DLL and source. No SMX application source, editor UI, ScorMod/MusicXML application modules or binaries are included. Build the core application and its DLL together; the SMX DLL is maintained separately.
+Core DLL 0.3.61.5 includes the verified height-layout corrections for packed staff positions and physical staff offsets, and retains original SCOR4 conditional editing.
