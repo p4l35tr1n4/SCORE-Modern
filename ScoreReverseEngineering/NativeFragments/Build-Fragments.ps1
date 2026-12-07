@@ -6,7 +6,6 @@ $names = @('SelectorCopy','SelectorRoutine','BiosKeyReader','FormatterWordWriter
 $names += 'CoreDllVersion'
 $names += 'ScoreVersionControls'
 $names += 'Scor4ConditionalEditing'
-$names += @('ScoreBasic','ScoreBasicParser','ScoreBasicTypes')
 $names += 'RetainedParameterStorage'
 $names += 'TextMetricArithmetic'
 $names += 'TextParameterPreparation'
