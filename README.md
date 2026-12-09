@@ -22,4 +22,4 @@ The application source retains the 0.3.67 RC3 / build 3173 release baseline and 
 
 Core DLL 0.3.61.11 includes the later SCOR4 beam/stem interpolation, finite retained input-tail handling and meter-control domain corrections, in addition to the earlier height-layout and conditional-editing work. The core application also includes the corresponding DAT/vector, editing, printer/text and PAGE integration updates.
 
-ScoreBASIC and SMX application source remain excluded. Build the core application and its `ScoreModern.dll` together; `ScoreModernX.dll` is maintained separately. Only source, build inputs, documentation and source assets are published; generated binaries, releases, user settings, fonts and SCORE data are excluded. Machine-specific paths and private identity fingerprints are omitted. Copyright and attribution notices are retained.
+Build the core application and its `ScoreModern.dll` together. Only source, build inputs, documentation and source assets are published; generated binaries, releases, user settings, fonts and SCORE data are excluded. Copyright and attribution notices are retained.
