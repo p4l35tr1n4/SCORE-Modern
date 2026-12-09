@@ -36,7 +36,7 @@ namespace ScoreModern {
    bool alternating=end==8&&to==5&&from<=1&&
     marks.Take(5).SequenceEqual(new[]{0,2,4,6,8});
    bool simplePlanning=staves==1&&size==1&&height==10&&!oldPlanningPrecision;
-   if(!byNumber&&count!=to-from&&!alternating&&!simplePlanning)
+   if(oldPlanningPrecision&&!byNumber&&count!=to-from&&!alternating&&!simplePlanning)
     throw new NotSupportedException("This marked PAGE selection pattern needs original verification.");
    var input=NativePageSort.Apply(score.Items,false);
    var initial=NativePageTemplates.InitializeMode(input,(float)((double)size/headers[0].P(5)),null,true);
@@ -46,22 +46,22 @@ namespace ScoreModern {
    var weights=widths.Widths.Skip(start).Take(count)
     .Select(weight=>checked((short)Math.Truncate((double)Math.Abs(weight)*widthScale+.5))).ToArray();
    int lines=Math.Max(1,(int)(weights.Sum(weight=>(int)weight)/200.0+.6f));
-   if(count>10&&(staves!=1||size!=1||oldPlanningPrecision))
-    throw new NotSupportedException("This long PAGE range needs original verification.");
+   if(count>10&&oldPlanningPrecision)
+    throw new NotSupportedException("Long PAGE ranges read from old planning data require their retained precision state.");
    bool verifiedSingleLineNumberedRange=byNumber&&staves==1&&size==1&&start<=7&&!oldPlanningPrecision&&lines==1;
-   if(count>=7||(count==3&&!verifiedSingleLineNumberedRange))
+   if(!oldPlanningPrecision?lines>1:count>=7||(count==3&&!verifiedSingleLineNumberedRange))
     return PrepareMultipleLines(source,score,staves,size,height,firstPage,centered,widths,start,count,weights,lines,trimmed,initial,oldPlanningPrecision,byNumber);
-   if(count>=4){
+   if(count>=4&&oldPlanningPrecision){
     bool measuredNumberedRange=byNumber&&staves==1&&size==1&&
      (count==4&&(start>=1&&start<=3||start==5||start==6&&end==widths.Positions.Length-1)||
-      count==5&&(start==1||start==5&&end==widths.Positions.Length-1)||count==6&&start>=1&&start<=4);
+      count==5&&(start==1||start==3||start==5&&end==widths.Positions.Length-1)||count==6&&start>=1&&start<=4);
     bool measuredInterior=(start==1&&end==4)||(start==2&&end>=5&&end<=7)||(start==3&&(end==7||end==8))||(start==4&&(end==7||end==8))||measuredNumberedRange;
     if((start!=0&&end!=6&&!measuredInterior)||lines!=1||oldPlanningPrecision)throw new NotSupportedException("This fresh single-line marked PAGE range needs original verification.");
    }
    // The first cut retains the planned position. The cut at the second
    // boundary was measured at hundredth precision in both tested ranges.
    float cut=end==0?NativePageBarPlan.CutPositions(widths.Positions)[end]:(float)(Math.Truncate((double)widths.Positions[end]*100)/100+.01);
-   var section=byNumber&&end==widths.Positions.Length-1
+   var section=!oldPlanningPrecision&&end==widths.Positions.Length-1
     ?NativePagePartition.TakeAll(trimmed)
     :NativePagePartition.Split(trimmed,cut);
    var fit=NativePageCoordinates.Fit(section.Line,0,section.End,20,200);
@@ -82,12 +82,12 @@ namespace ScoreModern {
    bool longRange=count>10;
    bool measuredNumberedRange=byNumber&&staves==1&&size==1&&height==10&&!oldPlanningPrecision&&
     (start==1&&(count==7||count==9)||start==2&&count==8||start==3&&count==7&&start+count==widths.Positions.Length);
-   if(start!=0&&!longRange&&!measuredNumberedRange&&(start+count!=9||count<7||count>8||oldPlanningPrecision))throw new NotSupportedException("This interior multiline PAGE range needs original verification.");
+   if(oldPlanningPrecision&&start!=0&&!longRange&&!measuredNumberedRange&&(start+count!=9||count<7||count>8||oldPlanningPrecision))throw new NotSupportedException("This interior multiline PAGE range needs original verification.");
    int capacity=Math.Max(1,(int)(height/(float)((double)staves*size)));
    var proposal=new NativePageAutomaticLayout().Apply(weights,widths.Leading.Skip(start).Take(count).Select(value=>checked((short)value)).ToArray(),lines,capacity,height,1);
    bool verifiedInteriorPageBreak=byNumber&&staves==1&&size==1&&height==1&&start==1&&count==8;
-   if(count==3&&(!proposal.Bars.SequenceEqual(new short[]{1,2})||capacity!=1)||count>=7&&!longRange&&
-    (capacity==1&&start!=0&&!verifiedInteriorPageBreak||oldPlanningPrecision||!proposal.Bars.SequenceEqual(new short[]{(short)(count/2),(short)((count+1)/2)})))
+   if(oldPlanningPrecision&&(count==3&&(!proposal.Bars.SequenceEqual(new short[]{1,2})||capacity!=1)||count>=7&&!longRange&&
+    (capacity==1&&start!=0&&!verifiedInteriorPageBreak||oldPlanningPrecision||!proposal.Bars.SequenceEqual(new short[]{(short)(count/2),(short)((count+1)/2)}))))
     throw new NotSupportedException("This multiline PAGE proposal needs original verification.");
    var linesPerPage=NativePageDefaultPartPlan.GroupLines(proposal,count);
    var pages=NativePageDefaultPartPlan.NumberedPages(linesPerPage,height,firstPage,centered);

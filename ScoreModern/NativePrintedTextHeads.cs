@@ -12,7 +12,9 @@ namespace ScoreModern {
   }
   // N149/N155/N160/N161 cover the forced-font mark route and note controls.
 
-  internal static bool VerifiedFontMark(Item i){return NativeLibrarySymbols.IsTextAlias((int)i.P(6))&&i.P(11)>=1000&&i.P(11)<=1056&&i.P(11)==(int)i.P(11)&&i.P(9)<1000;}
+  internal static bool VerifiedFontMark(Item i){return NativeLibrarySymbols.IsTextAlias((int)i.P(6))&&(i.P(11)>=1000&&i.P(11)<=1056)&&i.P(11)==(int)i.P(11)&&i.P(9)<1000;}
+
+  internal static bool VerifiedDatAttachment(Item i){return VerifiedFontMark(i)||i.P(11)>=1&&i.P(11)<=25&&i.P(11)==(int)i.P(11)&&i.P(9)<1000;}
 
   // The alias already projected its body; attachment preparation starts from
   // the staff context so P15/cross-staff offsets are not applied twice.

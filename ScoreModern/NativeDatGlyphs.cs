@@ -62,6 +62,11 @@ namespace ScoreModern {
   }
  }
  public static class NativeScanMusicVectors {
+  // Original SCORE3.11 F6 DAT buffers:72controls (P4=0/2,P15=0/.7)
+  // prove these LABELS whole-rest cue flags do not alter the drawing.
+  internal static bool CueRestFlag(Item i,int parameter){if(i.Code!=2||i.P(5)!=-2||i.P(6)!=0)return false;float value=i.P(parameter);return parameter==16&&value==-1||parameter==18&&(value==1||value==2)||parameter==19&&value>=1&&value<=32767&&value==Math.Truncate(value);}
+
+
   static float F(double x){return (float)x;}
   public static void HeadProjection(Item i,NativeNotationContext page,out float scale,out float x,out float y){
    if(i==null||page==null||i.Code!=1||i.P(6)<-1||i.P(6)>=20&&!NativePrintedHeads.Custom(i)||Single.IsNaN(i.P(4))||Single.IsInfinity(i.P(4))||Math.Abs(i.P(4))>32767)throw new NotSupportedException("Note head outside the recovered request.");
@@ -82,8 +87,8 @@ namespace ScoreModern {
   }
   public static List<PrimitiveTextPoint> Note(Item i,NativeNotationContext page,NativeDatGlyphs dat,NativeDatHeadCache cache,ScoreText text,short previousFont,out short finalFont){
    finalFont=previousFont;
-   var n=NativeNoteDetails.PrepareDat(i,page);if(n==null)throw new NotSupportedException("Note component controls outside the recovered DAT plan.");var points=new List<PrimitiveTextPoint>();float yy=n.LedgerY;for(int k=0;k<n.LedgerCount;k++){points.Add(new PrimitiveTextPoint{X=n.LedgerLeft,Y=yy,Operation=1});points.Add(new PrimitiveTextPoint{X=n.LedgerRight,Y=yy});yy=F((double)yy+n.LedgerIncrement);}if(NativePrintedHeads.Custom(i)&&NativeLibrarySymbols.IsTextAlias((int)i.P(6))){
-    if((i.P(11)!=0&&!NativePrintedTextHeads.VerifiedFontMark(i)))throw new NotSupportedException("Custom text-head attachment state requires additional original verification.");
+   var n=NativeNoteDetails.PrepareDat(i,page);if(n==null)throw new NotSupportedException("Note component controls outside the recovered DAT plan.");var points=new List<PrimitiveTextPoint>();float yy=n.LedgerY;for(int k=0;k<n.LedgerCount;k++){points.Add(new PrimitiveTextPoint{X=n.LedgerLeft,Y=yy,Operation=1});points.Add(new PrimitiveTextPoint{X=n.LedgerRight,Y=yy});yy=F((double)yy+n.LedgerIncrement);}if(NativePrintedHeads.Custom(i)&&NativeLibrarySymbols.IsTextAlias((int)i.P(6))&&(short)(int)i.P(11)>=0){
+    if((i.P(11)!=0&&!NativePrintedTextHeads.VerifiedDatAttachment(i)))throw new NotSupportedException("Custom text-head attachment state requires additional original verification.");
     float scale,hx,hy;HeadProjection(i,page,out scale,out hx,out hy);
     var context=new NativeNotationContext{Staff=page.Staff,RawBase=page.RawBase,StaffBases=page.StaffBases,Projection=page.Projection,Prepared=page.Prepared};context.Prepared.Scale=scale;context.Prepared.X=hx;context.Prepared.Y=hy;
     float endX;short lastCode;int selector=(int)i.P(6);
@@ -92,7 +97,9 @@ namespace ScoreModern {
     // The text converter leaves the final glyph code and forced font in the
     // note routine's integer cache. Float source parameters have been restored.
     int stemKind=lastCode/10%10,flagCount=(int)i.P(9)%10;bool up=stemKind!=2;
-    float extension=F((double)i.P(8)-100),extra=flagCount>1?F((flagCount-1)*2.0-.5):0;
+    // The alias converter leaves its font selector in the integer P8 cache.
+    // Original note 06F4..0748 tests that cache before removing the cue hundred.
+    float extension=F((double)i.P(8)-(i.P(11)==0||Math.Abs((short)(int)i.P(11))>=100?100:0)),extra=flagCount>1?F((flagCount-1)*2.0-.5):0;
      if(flagCount>0){float dy=F((double)page.Prepared.VerticalInput+(up?1:-1)*F((double)extension+extra)*.6000000238418579),dx=F((double)n.Scale*6);
       points.Add(new PrimitiveTextPoint{X=F((up?.7829999923706055:-1.8830000162124634)*dx+endX),Y=NativeNoteDetails.SlashVertical(i,page,F((up?2.799999952316284:-5.5)*.6000000238418579+dy)),Operation=1});
       points.Add(new PrimitiveTextPoint{X=F((up?6.5:3.799999952316284)*dx+endX),Y=NativeNoteDetails.SlashVertical(i,page,F((up?5.400000095367432:-2.799999952316284)*.6000000238418579+dy))});
@@ -109,7 +116,8 @@ namespace ScoreModern {
     int accidental=lastCode%10;if(accidental!=0){float fraction=F(i.P(5)%1);if(fraction>.8999999761581421)fraction=F(.8999999761581421-fraction);float offset=F((double)fraction*n.Scale*60);if(i.P(10)==10)offset=F((double)n.HeadWidth+offset);float ax=F((double)endX-offset);int glyph=accidental>5?139+accidental:5+accidental;points.AddRange(glyph<=44?dat.Expand(glyph,1,1,n.Scale,ax,n.NoteY):dat.ExternalDrawing(glyph,1,1,n.Scale,ax,n.NoteY));}
     float dotFraction=F(i.P(9)%1);if(dotFraction>.8999999761581421)dotFraction=F(.8999999761581421-dotFraction);if((int)i.P(9)>=1000)dotFraction=F(.2840000092983246+dotFraction);float aliasDotX=F((double)endX+F(((double)dotFraction*60+18)*n.Scale));
     for(int dot=0;dot<n.DotCount;dot++){points.AddRange(dat.Expand(24,1,1,n.Scale,aliasDotX,n.DotY));aliasDotX=F((double)aliasDotX+n.Scale*13);}
-    if(i.P(11)!=0){var finger=i.Clone();// Original 1CCA:00A3 converter leaves P13 width; accented-glyph path
+    if(i.P(11)!=0&&Math.Abs(i.P(11))<30){var mark=i.Clone();if(selector==81){var alias=NativeLibrarySymbols.AliasTextItem(symbol,context,text);mark.Set(13,text.PrepareLayout(alias,alias.Text,context.Scale,previousFont).Width);mark.Set(14,BitConverter.ToSingle(System.Text.Encoding.ASCII.GetBytes("BODN"),0));}mark.Set(5,up?10:20);mark.Set(10,0);var attachment=NativePrintedTextHeads.AttachmentPage(page,endX);var markNote=NativeNoteDetails.PrepareDat(mark,attachment);markNote.StemKind=stemKind;markNote.SignedStemLength=F(((double)extra+extension+7)*n.Scale*7)*(up?1:-1);var requests=NativeNoteAttachments.Marks(mark,attachment,markNote);if(requests==null)throw new NotSupportedException("Text-head mark context outside the recovered route.");foreach(var request in requests)points.AddRange(request.Glyph<=44?dat.Expand(request.Glyph,request.Horizontal,request.Vertical,n.Scale,request.X,request.Y):dat.ExternalDrawing(request.Glyph,request.Horizontal,request.Vertical,n.Scale,request.X,request.Y));}
+    else if(i.P(11)!=0){var finger=i.Clone();// Original 1CCA:00A3 converter leaves P13 width; accented-glyph path
     // writes BODN0 over P14/P15. The note fingering reads P13/P14 afterwards.
     // N159 live entry/return snapshots and N155 whole buffers verify this state.
     if(selector==81){var alias=NativeLibrarySymbols.AliasTextItem(symbol,context,text);finger.Set(13,text.PrepareLayout(alias,alias.Text,context.Scale,previousFont).Width);finger.Set(14,BitConverter.ToSingle(System.Text.Encoding.ASCII.GetBytes("BODN"),0));}finger.Set(5,20);finger.Set(10,0);var attachmentPage=NativePrintedTextHeads.AttachmentPage(page,endX);NativeNotationContext fingerContext;var fingerBody=NativeNoteAttachments.Fingering(finger,attachmentPage,text,true,out fingerContext,i.P(15)!=0?n.Scale:page.Scale);if(fingerBody==null)throw new NotSupportedException("Alias fingering context outside measured state.");points.AddRange(text.ScanStrokeText(fingerBody,fingerBody.Text,fingerContext,finalFont,out finalFont));}
@@ -132,10 +140,10 @@ namespace ScoreModern {
     return dat.Expand(38,1,1,NativeDatRestAttachments.EffectiveScale(i,page),longRestOrigin,page.Vertical(NativeDatRestAttachments.Pitch(i)));
    if(i.Code==2&&i.P(5)>=-19&&i.P(5)<=-11)return NativeDatRestAttachments.EuropeanBody(i,page,dat,library,text);
    if(i.Code==2&&(i.P(5)==-6||i.P(5)==-7)&&i.P(6)==0&&i.P(8)==0&&(i.P(9)>=0||i.P(9)==-1)){for(int n=10;n<=20;n++)if(n!=15&&i.P(n)!=0)throw new NotSupportedException("Narrow multi-rest controls outside the measured DAT path.");return dat.ExternalDrawing(i.P(5)==-6?116:117,.8299999833106995f,.8299999833106995f,NativeDatRestAttachments.EffectiveScale(i,page),i.P(9)>0?F((double)i.P(9)*150):page.Prepared.X,page.Vertical(F(8.0+NativeDatRestAttachments.Pitch(i))));}
-   if(i.Code==2&&i.P(4)==0&&i.P(5)==-2&&i.P(6)==0&&(i.P(7)==3||i.P(7)==4)&&i.P(8)==0&&i.P(9)>0){for(int n=10;n<=20;n++)if(i.P(n)!=0&&!(n==13&&i.P(n)==1)&&n!=15)throw new NotSupportedException("Whole-rest controls outside the bounded request.");return dat.Expand(41,1,1,NativeDatRestAttachments.EffectiveScale(i,page),F((double)i.P(9)*150),F((double)page.Prepared.Y+63*page.Scale));}
+   if(i.Code==2&&i.P(4)==0&&i.P(5)==-2&&i.P(6)==0&&(i.P(7)==3||i.P(7)==4)&&i.P(8)==0&&i.P(9)>0){for(int n=10;n<=20;n++)if(i.P(n)!=0&&!(n==13&&i.P(n)==1)&&n!=15&&!CueRestFlag(i,n))throw new NotSupportedException("Whole-rest controls outside the bounded request.");return dat.Expand(41,1,1,NativeDatRestAttachments.EffectiveScale(i,page),F((double)i.P(9)*150),F((double)page.Prepared.Y+63*page.Scale));}
    if(i.Code==2&&i.P(6)<=-1&&i.P(6)>=-32768&&i.P(5)>=-3&&i.P(5)<=10){for(int n=8;n<=20;n++)if(i.P(n)!=0&&n!=9&&n!=10)throw new NotSupportedException("Invisible-rest auxiliary controls are not yet verified.");return new List<PrimitiveTextPoint>();}
    if(i.Code==2&&i.P(6)>-1&&i.P(6)<=32767&&i.P(5)>=-4&&i.P(5)<=10&&i.P(5)==(int)i.P(5)&&(i.P(9)==0||i.P(9)==-1||i.P(9)>0)){
-    for(int n=8;n<=20;n++)if(i.P(n)!=0&&n!=9&&n!=15)throw new NotSupportedException("Rest auxiliary control is not yet verified for DAT display.");int rest=(int)i.P(5),glyph=rest>=1?44:43+rest;float offset=rest==-4?0:rest==-2?63:rest==-1?49:56,restScale=NativeDatRestAttachments.EffectiveScale(i,page);var points=new List<PrimitiveTextPoint>();int count=Math.Max(1,rest);float origin=rest<=-2&&i.P(9)>0?F((double)i.P(9)*150):page.Prepared.X;float x=count>1?F((double)origin-3*restScale):origin,units=F(offset/7.0-Math.Min(2,count/2)*2);bool cue=i.P(15)==0&&Math.Abs((int)i.P(4))>=100;float verticalPitch=i.P(15)!=0?i.P(4):i.P(4)%100;if(count>1&&cue){units=F((double)units+.699999988079071);units=F((double)units+.699999988079071);}float increment=cue?1.399999976158142f:F(2.0*(i.P(15)==0?1:i.P(15))),y=page.Vertical(F((double)verticalPitch+units));
+    for(int n=8;n<=20;n++)if(i.P(n)!=0&&n!=9&&n!=15&&!CueRestFlag(i,n)&&!(i.P(5)>=1&&(n==11&&!Single.IsNaN(i.P(11))&&!Single.IsInfinity(i.P(11))||n==18&&(i.P(18)==-1||i.P(18)==-2))))throw new NotSupportedException("Rest auxiliary control is not yet verified for DAT display.");int rest=(int)i.P(5),glyph=rest>=1?44:43+rest;float offset=rest==-4?0:rest==-2?63:rest==-1?49:56,restScale=NativeDatRestAttachments.EffectiveScale(i,page);var points=new List<PrimitiveTextPoint>();int count=Math.Max(1,rest);float origin=rest<=-2&&i.P(9)>0?F((double)i.P(9)*150):page.Prepared.X;float x=count>1?F((double)origin-3*restScale):origin,units=F(offset/7.0-Math.Min(2,count/2)*2);bool cue=i.P(15)==0&&Math.Abs((int)i.P(4))>=100;float verticalPitch=i.P(15)!=0?i.P(4):i.P(4)%100;if(count>1&&cue){units=F((double)units+.699999988079071);units=F((double)units+.699999988079071);}float increment=cue?1.399999976158142f:F(2.0*(i.P(15)==0?1:i.P(15))),y=page.Vertical(F((double)verticalPitch+units));
     float[] dotOffsets={Single.NaN,19,19,19,13,15.5f,18.399999618530273f,22.299999237060547f,26.200000762939453f};int dotIndex=Math.Min(8,rest+4);float dotX=F((double)origin+dotOffsets[dotIndex]*restScale),dotY=page.Vertical(F((double)verticalPitch+(rest>2?10:8)));
     // Original 0F73:0BFE..0C98: the DAT scan replaces >=5 dots with
     // a guide before the body. F6 printing independently emits all dots.

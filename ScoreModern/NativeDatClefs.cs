@@ -4,7 +4,8 @@ namespace ScoreModern {
   static float F(double x){return (float)x;}static short W(float x){return unchecked((short)(int)Math.Truncate(x));}static bool Present(float x){return BitConverter.ToInt32(BitConverter.GetBytes(x),0)!=0;}
   public static List<PrimitiveTextPoint> Prepare(Item i,NativeNotationContext page,NativeDatGlyphs dat,DrawingLibrary library,ScoreText text,out short? font){
    font=null;for(int n=3;n<=20;n++)if(Single.IsNaN(i.P(n))||Single.IsInfinity(i.P(n))||Math.Abs(i.P(n))>32767)throw new NotSupportedException("DAT clef outside finite word domain.");
-   for(int n=12;n<=20;n++)if(n!=15&&i.P(n)!=0)throw new NotSupportedException("DAT clef extended fields need verification.");
+   // RC04 original F6 buffers: P12-P14 and P16-P20 are retained but unused
+   // by the clef route. P15 remains the horizontal displacement.
    int glyph=W(i.P(5));bool external=glyph>=45&&glyph<3000&&glyph!=55&&glyph!=66;if(glyph<0||glyph>44&&glyph!=55&&glyph!=66&&!external)throw new NotSupportedException("DAT clef selector needs special resource verification.");float h=Present(i.P(6))?i.P(6):1,v=Present(i.P(7))?i.P(7):h,x=F((double)page.Prepared.X+i.P(15)*150),y=page.Prepared.Y;
    if(glyph==19&&i.P(4)==0&&i.P(6)==0&&i.P(7)==0&&i.P(10)==0&&i.P(15)==0)return new List<PrimitiveTextPoint>();
    if(external){

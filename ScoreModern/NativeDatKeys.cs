@@ -4,7 +4,7 @@ namespace ScoreModern {
   static float F(double x){return (float)x;}static short W(float x){return unchecked((short)(int)Math.Truncate(x));}static bool Present(float x){return BitConverter.ToInt32(BitConverter.GetBytes(x),0)!=0;}
   public static List<PrimitiveTextPoint> Prepare(Item i,NativeNotationContext page,NativeDatGlyphs dat){
    for(int n=3;n<=20;n++)if(Single.IsNaN(i.P(n))||Single.IsInfinity(i.P(n))||Math.Abs(i.P(n))>32767)throw new NotSupportedException("DAT key input outside finite word domain.");
-   for(int n=17;n<=20;n++)if(i.P(n)!=0)throw new NotSupportedException("DAT key extended fields need verification.");
+   // RC04 original paired buffers retain P17-P20 without using them here.
    var context=new NativeNotationContext{Staff=page.Staff,RawBase=page.RawBase,StaffBases=page.StaffBases,Prepared=page.Prepared,Projection=page.Projection};context.Prepared.X=F((double)page.Prepared.X+i.P(15)*150);var points=new List<PrimitiveTextPoint>();
    if(W(i.P(8))!=0){float gap=F(page.Scale*16.799999237060547);if(Present(i.P(7)))gap=F(i.P(7)*(double)gap);float size=W(i.P(6))>=100?.800000011920929f:1;if(size!=1)gap=F(size*(double)gap);float x=F(page.Scale*15.0+context.Prepared.X);
     foreach(int n in new[]{8,9,10,11,12,13,16}){int value=W(i.P(n));if(value==0)break;int glyph=value/100+5;if(glyph<6||glyph>8)throw new NotSupportedException("DAT irregular key glyph controls need original verification.");short pitch=unchecked((short)(value%100*7));float y=F(pitch*(double)page.Scale+page.Prepared.Y);points.AddRange(dat.Expand(glyph,size,size,page.Scale,x,y));x=F((double)x+gap);}return points;}

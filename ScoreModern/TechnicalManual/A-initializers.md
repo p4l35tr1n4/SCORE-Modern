@@ -1560,7 +1560,7 @@ new string[]{
 "                             San Andreas Press",
 "                       Box 60247, Palo Alto, CA, 94306",
 "",
-"                             Version: 3.11     ",
+"                             Version: 3.11-585     ",
 "",
 "                          Written by Leland Smith",
 "",
@@ -2976,13 +2976,13 @@ glyphs={40,10,53,23,54,24,78,76,77,10,28,35,40,58,34,65,75,21,24,48,51,54,0,1,2,
 
 [Workspace source](../NativeScoreIdentity.cs)
 
-Line 15
+Line 21
 
 ````csharp
 new[]{preferred,original}
 ````
 
-Line 15
+Line 21
 
 ````csharp
 new[]{"SCOR3_10.DAT","SCOR4.DAT","SCR4_00.DAT"}

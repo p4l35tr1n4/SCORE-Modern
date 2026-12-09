@@ -205,7 +205,7 @@ namespace ScoreModern {
     var localBars=new HashSet<Item>(input.Items.Where(i=>i.Code==14&&i.Staff<=top.Staff&&
      (i.Staff>=bottom.Staff||i.Staff+i.P(4)>bottom.Staff)&&!fullBars.Contains(i)));
     if(localBars.Any(i=>i.Staff<bottom.Staff||i.P(4)<1||i.P(4)!=Math.Truncate(i.P(4))||
-     i.Staff+i.P(4)>top.Staff+1||i.P(3)<=0||i.Count>5||(i.P(5)!=0&&i.P(5)!=2)))
+     i.Staff+i.P(4)>top.Staff+1||i.P(3)<=0||i.Count>20||Enumerable.Range(6,12).Any(p=>i.P(p)!=0)||Enumerable.Range(18,3).Any(p=>Single.IsNaN(i.P(p))||Single.IsInfinity(i.P(p))||Math.Abs(i.P(p))>32767)||(i.P(5)!=0&&i.P(5)!=2)))
      throw new NotSupportedException("PAGE partial bar span or controls need original verification.");
     var requests=input.Items.Where(i=>i.Code==2&&i.Staff>=bottom.Staff&&i.Staff<=top.Staff&&i.P(13)!=0).ToArray();
     bool independentRequests=requests.Length>1&&requests.Select(c=>c.P(13)).Distinct().Count()==requests.Length&&requests.Select(c=>c.Staff).Distinct().Count()==requests.Length;
@@ -277,7 +277,11 @@ namespace ScoreModern {
        if(mapped==1)item.Set(4,100);
       }
       if((item.Code==9||item.Code==10||item.Code==16)&&item.P(6)>=300)item.Set(6,0);
-      if(item.Code==14){item.Set(4,staffCount);if(item.P(3)==0)item.Set(3,staff.P(3));}
+      if(item.Code==14){item.Set(4,staffCount);if(item.P(3)==0)item.Set(3,staff.P(3));
+       // Original PAGE RCPTT AAAAA.TMP and final PAG retain the long record
+       // count but clear these unused partial-bar words during extraction.
+       if(localBars.Contains(source))for(int p=18;p<=20&&p<=item.Count;p++)item.Set(p,0);
+      }
       // The grouped constructor copies the cue at the request and again
       // when it processes the source staff. Canonicalization keeps the
       // lower request rest, deleting an adjacent matching upper rest.

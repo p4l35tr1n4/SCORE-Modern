@@ -132,3 +132,13 @@ SCORE 3.11 behavior remains available. The new DLL is shared by Core and SMX; SM
 
 
 Command-line EPS export accepts `--score-profile=scor4` or `--score-profile=311`. Without an explicit flag, it follows the saved interface preference. The flags do not change saved preferences.
+
+### Presets with existing signatures
+
+When the active setup staff already contains a key signature, loading the preset retains its signatures, even if the selected input key differs. A signature on another staff does not suppress appending the selected non-C signature across the preset's staff set. Appended signatures share the active setup's key position. If a preset omits a clef, SCOR4 uses the retained clef value for that staff.
+
+An occupied destination asks for confirmation. Escape leaves the score unchanged; confirming appends the setup records, matching the original's overlapping-staff behavior. Undo restores the preceding score. A malformed preset is rejected before it changes the score.
+
+### A selected note under overlapping beams
+
+The selected-note ADJ/ADF operations inspect all eligible beams and choose the extension that reaches the outermost required beam. Reversing the record order does not change the result. Normal and cue beams are matched to normal and cue notes respectively; include-opposite and French treatment retain their separate rules. Partial-beam intervals and endpoints retain the original arithmetic.

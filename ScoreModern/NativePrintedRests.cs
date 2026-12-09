@@ -7,7 +7,8 @@ namespace ScoreModern {
   // Keep unverified printed auxiliary/cue domains out of this route.
   public static bool Draw(Graphics g,Item item,NativeNotationContext page,DrawingLibrary library,HashSet<int> cache,ScoreText text=null){
    if(item.Code!=2||page==null||library==null)return false;
-   if(item.P(13)!=0||item.P(17)!=0){item=item.Clone();if(item.Count>=13)item.Set(13,0);if(item.Count>=17)item.Set(17,0);}
+   for(int field=18;field<=20;field++)if(Single.IsNaN(item.P(field))||Single.IsInfinity(item.P(field))||Math.Abs(item.P(field))>32767)return false;
+   if(item.P(13)!=0||item.P(17)!=0||item.P(18)!=0||item.P(19)!=0||item.P(20)!=0){item=item.Clone();if(item.Count>=13)item.Set(13,0);if(item.Count>=17)item.Set(17,0);for(int field=18;field<=20;field++)if(item.Count>=field)item.Set(field,0);}
    int kind=(int)item.P(5);if(item.P(5)!=kind)return false;
    if(NativeDatRestAttachments.Invisible(item,kind)){
     RenderResourceAudit.Record("printed invisible rest",kind.ToString(),"original Code2 visibility branch","no body or attachments requested");return true;
@@ -131,7 +132,7 @@ namespace ScoreModern {
    if(Single.IsNaN(item.P(4))||Single.IsInfinity(item.P(4))||Math.Abs(item.P(4))>32767)return false;
    if(Single.IsNaN(item.P(15))||Single.IsInfinity(item.P(15))||Math.Abs(item.P(15))>32767)return false;
    if(item.P(9)!=0&&item.P(9)!=-1&&item.P(9)<0)return false;
-   for(int n=10;n<=20;n++)if(n!=15&&item.P(n)!=0)return false;
+   for(int n=10;n<=20;n++)if(n!=15&&item.P(n)!=0&&!NativeScanMusicVectors.CueRestFlag(item,n)&&!(rest>=1&&n==18&&(item.P(18)==-1||item.P(18)==-2)))return false;
    if(item.P(6)<=-1&&item.P(6)>=-32768){RenderResourceAudit.Record("printed invisible rest",rest.ToString(),"original Code2 visibility branch","no body or attachments requested");return true;}if(Single.IsNaN(item.P(6))||item.P(6)<-1||item.P(6)>32767)return false;
    int count=Math.Max(1,rest),glyph=rest>0?44:43+rest;float scale=NativeDatRestAttachments.EffectiveScale(item,page);
    float position=item.P(9);if(position==-1&&rest<=-2){if(page.SourceScore==null)return false;var centered=NativeRestCentering.PlanItem(page.SourceScore,item);if(centered.Count>0)position=centered[0].Position;}float origin=rest<=-2&&position>0?F((double)position*150):page.Prepared.X;

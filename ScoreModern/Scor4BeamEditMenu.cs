@@ -64,15 +64,25 @@ namespace ScoreModern {
             float position = note.P(3);
             var beams = score.Items.Where(item => item.Code == 6 && item.Staff == note.Staff &&
                 item.P(3) <= position && item.P(6) >= position && item.P(7) > 0 &&
-                (includeOpposite || CenterWord(item.P(7)) / 10 == direction)).Take(2).ToArray();
+                (Math.Abs(item.P(4)) >= 100) == (Math.Abs(note.P(4)) >= 100) &&
+                (includeOpposite || CenterWord(item.P(7)) / 10 == direction)).ToArray();
             if (beams.Length == 0) return;
-            if (beams.Length != 1)
-                throw new NotSupportedException("Overlapping beams for this note still need original verification.");
             var original = score.Items.Select(InputParameters).ToArray();
             int selected = score.Items.IndexOf(note);
-            var adjusted = BeamStemAdjustment.ApplyScor4Selected(original, score.Items.IndexOf(beams[0]), french, includeOpposite, selected);
-            if (!ReferenceEquals(adjusted[selected], original[selected]))
-                EditOriginalParameters(new[]{8f, adjusted[selected][7]});
+            // RC02: original selected-note ADJ/ADF/ADJX/ADFX retains the
+            // greatest calculated extension across eligible beam records.
+            // Calculate against the unchanged note, so record order and its
+            // previous stem length cannot alter the result. Prepare every
+            // candidate before editing to keep unsupported cases atomic.
+            float extension = float.NegativeInfinity;
+            bool prepared = false;
+            foreach (var beam in beams) {
+                var adjusted = BeamStemAdjustment.ApplyScor4Selected(original, score.Items.IndexOf(beam), french, includeOpposite, selected);
+                if (ReferenceEquals(adjusted[selected], original[selected])) continue;
+                prepared = true;
+                extension = Math.Max(extension, adjusted[selected][7]);
+            }
+            if (prepared) EditOriginalParameters(new[]{8f, extension});
         }
 
         Action Scor4BeamEditAction(int index) {

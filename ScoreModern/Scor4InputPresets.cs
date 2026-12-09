@@ -29,7 +29,10 @@ namespace ScoreModern {
                 textCacheIssues = String.Join(Environment.NewLine, refreshed.Unresolved);
             }
             var staffs = new HashSet<int>(items.Where(item => item.Code == 8).Select(item => item.Staff));
-            if (inputSetup.Key != "C") {
+            // Original SCOR4 retains signatures when the setup's active staff
+            // already has one. A key on another staff does not suppress the
+            // selected-key append across the staff set (RC01 original saves).
+            if (inputSetup.Key != "C" && !items.Any(item => item.Code == 17 && item.Staff == inputSetup.Staff)) {
                 var lastPresetItem = items.LastOrDefault();
                 AppendScor4PresetKey(items, staffs);
                 NativeTextTerminator.Refresh(preset, lastPresetItem);
@@ -46,11 +49,13 @@ namespace ScoreModern {
         void AppendScor4PresetKey(List<Item> items, IEnumerable<int> staffs) {
             int key = InputPitchDefaults().KeySignature;
             var clefs = items.Where(item => item.Code == 3).ToLookup(item => item.Staff);
-            if (items.Any(item => item.Code == 17))
-                throw new NotSupportedException("Replacing a key already in a SCOR4 preset needs original verification.");
             if (key < -7 || key > 7)
                 throw new InvalidDataException("The preset key must be one of SCORE's fifteen ordinary signatures.");
             var rows = items.Select(InputParameters).ToArray();
+            // SCOR4 places the appended signatures at the active setup staff's
+            // common boundary; another staff's existing key does not move it.
+            var activeBounds = InputSetupBounds.Find(rows, inputSetup);
+            float position = (float)((double)activeBounds.Left - 2.5 * inputSetup.Size);
             foreach (int staff in staffs.OrderBy(value => value)) {
                 var clef = clefs[staff].ToArray();
                 if (staff < 1 || staff > 32 || clef.Length > 1 || clef.Any(item => !IsOrdinaryScor4PresetClef(item)))
@@ -58,7 +63,6 @@ namespace ScoreModern {
                 var bounds = InputSetupBounds.Find(rows, new InputSetupState {
                     Staff = staff, Size = inputSetup.Size, LeftEnd = inputSetup.LeftEnd
                 });
-                float position = (float)((double)bounds.Left - 2.5 * inputSetup.Size);
                 // A staff without a clef uses its own prior preset value.
                 // DOS retained that value across both RS and an intervening file load.
                 int clefCode = clef.Length == 0 ? scor4PresetClefs[staff] : bounds.Clef;

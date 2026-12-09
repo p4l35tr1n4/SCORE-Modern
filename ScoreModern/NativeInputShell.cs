@@ -180,6 +180,7 @@ namespace ScoreModern {
    command.Clear();
    UpdateMusicInput();
    ObserveInputDisplay(false);
+   ResumeOriginalCommandFileInputError();
   }
   void AcknowledgeInputMotiveReplacement(){string line=musicInput.MotiveReplacementLine;inputMotives.AllowReplacement(musicInput.MotiveReplacementName);if(musicInput.ContinuationBaseline!=null)musicInput.ContinuationBaseline.AllowReplacement(musicInput.MotiveReplacementName);musicInput.MotiveReplacementLine=null;SubmitMusicInput(line);}
   void AcknowledgeSpacingWarning(){

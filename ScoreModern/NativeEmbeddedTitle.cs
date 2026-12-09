@@ -2,7 +2,7 @@
 using System.IO;
 namespace ScoreModern {
  internal static class NativeEmbeddedTitle {
-  internal static OriginalTitle Read(string root){return new OriginalTitle{Source=Path.Combine(root,"SCORE.EXE"),Version="3.11",Items=1420,Parameters=14200,Vectors=31000,Rows=new string[]{
+  internal static OriginalTitle Read(string root){return new OriginalTitle{Source=Path.Combine(root,"SCORE.EXE"),Version="3.11-585",Items=1420,Parameters=14200,Vectors=31000,Rows=new string[]{
 "",
 "",
 "                                 SCORE (tm)",
@@ -13,7 +13,7 @@ namespace ScoreModern {
 "                             San Andreas Press",
 "                       Box 60247, Palo Alto, CA, 94306",
 "",
-"                             Version: 3.11     ",
+"                             Version: 3.11-585     ",
 "",
 "                          Written by Leland Smith",
 "",

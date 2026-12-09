@@ -28,7 +28,8 @@ namespace ScoreModern {
   }
   // Marks retain recovered direction/length and use P13 in horizontal
   // SCORE units; nonzero P14 replaces the fractional P11 displacement.
-  public static List<PrimitiveGlyphRequest> Marks(Item i,NativeNotationContext page,bool datScan=false){var n=datScan?NativeNoteDetails.PrepareDat(i,page):NativeNoteDetails.Prepare(i,page);if(n==null)return null;var result=new List<PrimitiveGlyphRequest>();float markControl=i.P(11);float markSize=i.P(18)==0?1:i.P(18);if(Single.IsNaN(markSize)||Single.IsInfinity(markSize)||Math.Abs(markSize)>32767)return null;
+  public static List<PrimitiveGlyphRequest> Marks(Item i,NativeNotationContext page,bool datScan=false){var n=datScan?NativeNoteDetails.PrepareDat(i,page):NativeNoteDetails.Prepare(i,page);return Marks(i,page,n);}
+  internal static List<PrimitiveGlyphRequest> Marks(Item i,NativeNotationContext page,NativeNoteDetailPlan n){if(n==null)return null;var result=new List<PrimitiveGlyphRequest>();float markControl=i.P(11);float markSize=i.P(18)==0?1:i.P(18);if(Single.IsNaN(markSize)||Single.IsInfinity(markSize)||Math.Abs(markSize)>32767)return null;
    float magnitude=Math.Abs(markControl);
    if(magnitude>=26&&magnitude<30){
     int multi=(int)magnitude;

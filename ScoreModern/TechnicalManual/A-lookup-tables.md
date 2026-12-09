@@ -2,7 +2,7 @@
 
 - [Exact source array initializers](A-initializers.md). This inventory preserves original ordering, literal syntax and source locations.
 - [Decoded external DAT tables](A-dat-tables.md). Raw float bits and signed word values from the local geometry resource.
-- Captured table evidence. Machine-readable tables preserved in Markdown code blocks.
+- [Captured table evidence](A-captured-tables.md). Machine-readable tables preserved in Markdown code blocks.
 - [Routine listings](B-routine-index.md). Review branch literals, inline switch tables and computed or retained tables at their point of use.
 
 ## J compiler workspace

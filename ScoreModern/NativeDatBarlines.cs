@@ -9,7 +9,7 @@ namespace ScoreModern {
   }
   internal static List<PrimitiveTextPoint> Prepare(Item source,NativePageDocument doc,DrawingLibrary library,bool drawingVectors){
    for(int n=3;n<=20;n++)if(Single.IsNaN(source.P(n))||Single.IsInfinity(source.P(n))||Math.Abs(source.P(n))>32767)throw new NotSupportedException("DAT barline outside the finite word domain.");
-   for(int n=18;n<=20;n++)if(source.P(n)!=0)throw new NotSupportedException("DAT barline extended controls need verification.");
+   // RC04 original paired buffers: these trailing fields do not draw.
    var page=doc.Contexts[source];int span=W(source.P(4)),kind=W(source.P(5));bool hidden=span<0;if(hidden){span=-span;kind=7;}if(span==0)span=1;int high=Math.Min(32,page.Staff+span-1);if(high<page.Staff)throw new NotSupportedException("DAT barline staff bounds need verification.");
    float scale=page.Scale,x=F((double)page.Prepared.X+(Present(source.P(15))?source.P(15):source.P(7))*150),lo=Present(source.P(10))?source.P(10):kind>=9?(kind==10?7:1):3,hi=Present(source.P(11))?source.P(11):kind>=9?(kind==10?7:13):11;
    float bottom=doc.Tables.Vertical(page.Staff,lo),top=doc.Tables.Vertical(high,hi);var points=new List<PrimitiveTextPoint>();Action<float,float,short> add=(xx,yy,op)=>points.Add(new PrimitiveTextPoint{X=xx,Y=yy,Operation=op});

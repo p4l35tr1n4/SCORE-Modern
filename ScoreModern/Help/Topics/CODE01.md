@@ -267,3 +267,9 @@ P18 = change size of marks (P11) from default. --> A negative number creates an 
 p19 = vertical shift of augmentation dot in p4 units.
 
 p20-p23 = temporary value that produces enharmonic respelling of note. Use p20 for music in treble clef. Use p21 for music in bass clef. Use p22 for music in alto clef. Use p23 for music in tenor clef. --> Set p2# = 1 to move the note to a higher p4 position with an accidental that indicates a pitch equivalent to the original pitch. --> Set p2# = -1 to move the note to a lower p4 position with an accidental that indicates a pitch equivalent to the original pitch.
+
+## Custom text heads: drawing and attachment limits
+
+Some library numbers used as custom noteheads are text aliases, such as *pizz.* and *arco*. Their ordinary DAT appearance uses the text converter and its attachment state. Dots, accidentals, articulation placement, note size and the final text position are retained; the note's stored parameters are not overwritten by temporary drawing state.
+
+For these aliases, a negative P11 selects the corresponding library drawing rather than the text alias. Its augmentation-dot count is not a rotation instruction for that drawing. Ordinary positive articulation values 1–25 are supported in the recovered DAT route. This does not imply that the same combination is printable by original SCORE: the measured F6 route fails on the marked text-head case. SCORE Modern retains an explicit unsupported-output diagnosis for that route rather than silently changing the head or omitting its articulation. The negative-P11 alias fixture also produces an off-page note in original EPS because the drawing transform is lost. That print combination remains explicitly guarded. The separately verified forced-font/fingering routes retain their existing print support.

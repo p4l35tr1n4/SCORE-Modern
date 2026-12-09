@@ -1,6 +1,6 @@
 # ScoreModern.dll public member index
 
-Generated from shared DLL file version 0.3.61.2. Additive Parts helpers are documented in Chapter 06; native and modern callers remain explicit.
+Compatibility index originally generated from DLL file version 0.3.61.2. The recovery DLL is 0.3.61.11; this batch changes behavior without changing public calling signatures. Additive Parts helpers are documented in Chapter 06; native and modern callers remain explicit.
 
 Assembly: ScoreModern, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
 

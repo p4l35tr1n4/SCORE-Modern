@@ -183,3 +183,13 @@ RM n1,n2,n3 = set right margin to position n1 ("ragged right"). n2 = number of l
 For more help on the Main Menu hit <esc> and type ?30.
 
 For more help on the Edit Mode hit <esc> and type ?31.
+
+## Recovered input and command-file details
+
+For ordinary input positions, a third word of `0` keeps linear duration spacing; `1` or `2` selects SCORE's rhythmic weighting. A fourth zero is accepted. For example, `10 190 1` places the passage between positions 10 and 190 using rhythmic weighting. These are native input controls, separate from Reflow's spacing rules.
+
+If `SP` names a negative reference staff with no rhythms, SCORE reports **No rhythms on spacing staff** and asks for positions. Correct the reference or enter positions normally.
+
+A recoverable music-input error in a command file pauses at the failed stage. Correct that stage interactively; the remaining file lines then continue in order. Escape abandons the pending file continuation. Later lines are not consumed as answers while the input error is unresolved.
+
+Use an explicit positive right margin with `RM` or `RMJ`, for example `RM50 3 5`. A bare command is rejected before changing text; the original's zero-width/default path can damage font prefixes instead of providing a useful paragraph layout.

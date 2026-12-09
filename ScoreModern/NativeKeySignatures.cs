@@ -5,7 +5,7 @@ namespace ScoreModern {
   // Key signature path, relative 0B0D:0008..033A.
   public static List<PrimitiveGlyphRequest> Prepare(Item i,NativeNotationContext page){
    if(page==null||i.Code!=17||Single.IsNaN(i.P(5))||Single.IsInfinity(i.P(5))||Math.Abs(i.P(5))>32767||Single.IsNaN(i.P(6))||Single.IsInfinity(i.P(6))||Math.Abs(i.P(6))>32767)return null;
-   for(int j=17;j<=20;j++)if(i.P(j)!=0)return null;if(i.P(14)!=0&&i.P(14)!=1)return null;if(Single.IsNaN(i.P(15))||Single.IsInfinity(i.P(15))||Math.Abs(i.P(15))>32767)return null;
+   for(int j=17;j<=20;j++)if(Single.IsNaN(i.P(j))||Single.IsInfinity(i.P(j))||Math.Abs(i.P(j))>32767)return null;if(i.P(14)!=0&&i.P(14)!=1)return null;if(Single.IsNaN(i.P(15))||Single.IsInfinity(i.P(15))||Math.Abs(i.P(15))>32767)return null;
    int signed=(int)i.P(5),count=Math.Abs(signed),clef=(int)i.P(6),glyph=signed<0?6:7;
    if(count>=100){glyph=8;count%=100;}count=Math.Max(1,count);
    float origin=F((double)page.Prepared.X+i.P(15)*150),scale=page.Scale,x=F(scale*15.0+origin),gap=F(scale*16.799999237060547),size=1;

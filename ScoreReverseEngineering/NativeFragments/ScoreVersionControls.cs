@@ -19,7 +19,9 @@ namespace ScoreModern.RecoveredFragments {
   public static float DrawingOffset(bool scor4,float value){return scor4?Horizontal(value):0;}
   public static float HarpOffset(bool scor4,float value){return scor4?Horizontal(value):0;}
   public static float Horizontal(float value){if(Single.IsNaN(value)||Single.IsInfinity(value))throw new NotSupportedException("Nonfinite SCORE horizontal offset.");return (float)((double)value*150);}
-  public static bool MeterThicknessSupported(bool scor4,float value){return scor4?!Single.IsNaN(value)&&!Single.IsInfinity(value)&&value>=-32768&&value<=32767:value==0||value==-2||value==2||value==1.25f||value==-1.25f||value==.5f||value==-1;}
+  // SCORE 3.11 retains but ignores P16. SCOR4 interprets its truncated word.
+  // RC04 paired original buffers include 3, -7 and 30000 in the classic route.
+  public static bool MeterThicknessSupported(bool scor4,float value){return !Single.IsNaN(value)&&!Single.IsInfinity(value)&&value>=-32768&&value<=32767;}
   public static short MeterThicknessSelector(bool scor4,float value){if(!MeterThicknessSupported(scor4,value))throw new NotSupportedException("Meter outline thickness leaves the verified word domain.");return scor4?unchecked((short)(int)Math.Truncate(value)):(short)0;}
  }
 }

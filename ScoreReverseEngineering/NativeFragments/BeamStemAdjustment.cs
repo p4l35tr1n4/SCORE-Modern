@@ -13,14 +13,17 @@ namespace ScoreModern.RecoveredFragments {
   public static List<float[]> ApplyScor4Selected(IList<float[]> source,int selected,bool french,bool includeOpposite,int onlyNote=-1){
    var rows=new List<float[]>(source);
    var beam=source[selected];
+   for(int field=3;field<=18;field++)if(Single.IsNaN(P(beam,field))||Single.IsInfinity(P(beam,field)))throw new NotSupportedException("SCOR4 beam adjustment requires finite parameters.");
    int descriptor=W(P(beam,7)),direction=descriptor/10;
-   if(descriptor<11||direction>2||descriptor%10==0||Math.Abs(P(beam,4))>=100||
-      P(beam,8)!=0||P(beam,9)!=0||P(beam,10)!=0||P(beam,13)!=0||
-      P(beam,14)!=0||P(beam,15)!=0||P(beam,18)!=0)
+   if(descriptor<11||direction>2||descriptor%10==0||
+      (onlyNote<0&&(P(beam,8)!=0||P(beam,9)!=0))||
+      (P(beam,13)==0&&(P(beam,14)!=0||P(beam,15)!=0))||(onlyNote<0&&P(beam,18)!=0)||P(beam,18)<0)
     throw new NotSupportedException("This SCOR4 selected-beam adjustment needs a measured extended beam case.");
 
    float anchor=P(beam,3),end=P(beam,6);
-   float headOffset=direction==1?Head:0;
+   float beamScale=Math.Abs(P(beam,4))>=100?Cue:1;
+   bool cueBeam=beamScale!=1;
+   float headOffset=direction==1?F((double)Head*beamScale):0;
    float left=F((double)anchor+headOffset),right=F((double)end+headOffset);
    float span=F((double)right-left);
    if(span<=0)return rows;
@@ -29,21 +32,62 @@ namespace ScoreModern.RecoveredFragments {
    for(int i=0;i<source.Count;i++){
     if(onlyNote>=0&&i!=onlyNote)continue;
     var note=source[i];
+    if(Single.IsNaN(P(note,3))||Single.IsInfinity(P(note,3))||Single.IsNaN(P(note,4))||Single.IsInfinity(P(note,4)))throw new NotSupportedException("SCOR4 note adjustment requires finite positions.");
     if(W(P(note,1))!=1||W(P(note,2))!=staff||P(note,3)<anchor||P(note,3)>end)continue;
     int stem=W(P(note,5))%100/10;
     bool opposite=stem!=direction;
     if(stem<1||stem>2||opposite&&!includeOpposite)continue;
-    if(Math.Abs(P(note,4))>=100||P(note,10)!=0||P(note,12)!=0||P(note,15)!=0)
+    if((Math.Abs(P(note,4))>=100)!=cueBeam)continue;
+    if((onlyNote<0&&(P(note,10)!=0||P(note,15)!=0))||P(note,12)!=0||
+       (P(note,10)!=0&&P(note,10)!=10&&P(note,10)!=20)||
+       Single.IsNaN(P(note,15))||Single.IsInfinity(P(note,15))||P(note,15)<0||P(note,15)>32767||
+       (cueBeam&&P(note,15)!=0))
      throw new NotSupportedException("This SCOR4 selected-beam adjustment needs a measured extended note case.");
-    float position=F((double)P(note,3)+(stem==1?Head:0));
+    float position=F((double)P(note,3)+(stem==1?F((double)Head*beamScale):0));
+    // The note caller retains head displacement separately from its P3.
+    if(P(note,10)==10||P(note,10)==20)position=F((double)position+(P(note,10)==10?1:-1)*F((double)Head*beamScale));
     float offset=F((double)position-left);
-    float leftHeight=F((double)P(beam,4)-P(note,4));
-    float rightHeight=F((double)P(beam,5)-P(note,4));
+    float notePitch=cueBeam?F((double)P(note,4)%100):P(note,4);
+    float leftHeight=F((double)(cueBeam?F((double)P(beam,4)%100):P(beam,4))-notePitch);
+    float rightHeight=F((double)P(beam,5)-notePitch);
     if(stem==2){leftHeight=-leftHeight;rightHeight=-rightHeight;}
-    float extension=F(((double)rightHeight-leftHeight)*((double)offset/span)+leftHeight);
+    // 09FA is FST, not FSTP: divide the unrounded interpolation
+    // by the cue scale before its final binary32 store at 0A04.
+    double interpolated=((double)rightHeight-leftHeight)*((double)offset/span)+leftHeight;
+    float noteScale=P(note,15)!=0?P(note,15):beamScale;
+    float extension=F(interpolated/noteScale);
     if(opposite)extension=F((double)extension+frenchThickness+1-14);
-    if(french&&Math.Abs((double)position-left)>.10000000149011612&&Math.Abs((double)right-position)>.10000000149011612)
+    float ordinaryExtra=0;bool ordinaryAssigned=false;
+    for(int field=10;field<=13;field+=3){
+     int partial=W(P(beam,field));if(partial==0)continue;
+     float partialLeft=P(beam,field+1),partialRight=P(beam,field+2);
+     if(partialLeft==0||partialRight==0)continue;
+     if(partialLeft==-1)partialLeft=anchor;if(partialRight==-1)partialRight=end;
+     partialLeft=F((double)partialLeft+headOffset);partialRight=F((double)partialRight+headOffset);
+     if((opposite?partial>0:partial<0)&&(double)position>=(double)partialLeft-.10000000149011612&&(double)position<=(double)partialRight+.10000000149011612){
+      int units=partial%10;if(units==0)units=1;
+      float extra=partial<0?F(-(partial/10)*1.5):F((partial/10+units-descriptor%10)*1.5);
+      if(!ordinaryAssigned||extra>ordinaryExtra){ordinaryExtra=extra;ordinaryAssigned=true;}
+     }
+    }
+    if(ordinaryAssigned)extension=F((double)extension+ordinaryExtra);
+    if(french&&Math.Abs((double)position-left)>.10000000149011612&&Math.Abs((double)right-position)>.10000000149011612){
      extension=F((double)extension-frenchThickness);
+     float extra=0;bool assigned=false;
+     for(int field=10;field<=13;field+=3){
+      int partial=W(P(beam,field));if(partial==0)continue;
+      float partialLeft=P(beam,field+1),partialRight=P(beam,field+2);
+      if(partialLeft==0||partialRight==0)continue;
+      if(partialLeft==-1)partialLeft=anchor;if(partialRight==-1)partialRight=end;
+      partialLeft=F((double)partialLeft+headOffset);partialRight=F((double)partialRight+headOffset);
+      if((double)position-partialLeft>=.10000000149011612&&(double)partialRight-position>=.10000000149011612){
+       int units=partial%10;if(units==0)units=1;
+       float amount=partial<0?F(-(partial/10)*1.5):F((partial/10+units-descriptor%10)*1.5);
+       if(!assigned||amount>extra){extra=amount;assigned=true;}
+      }
+     }
+     if(assigned)extension=F((double)extension-extra);
+    }
     rows[i]=(float[])note.Clone();
     Set(rows,i,8,extension);
    }

@@ -12,7 +12,7 @@ namespace ScoreModern {
    int kind=(int)item.P(5);if(item.P(5)!=kind&&item.P(5)!=998.75f&&!NativeDatBarlines.DefaultCenteredDash(item)||kind<3||kind==8||kind==9||kind==10)return false;
    bool dashed=kind>=7;
    for(int n=6;n<=20;n++)if(Single.IsNaN(item.P(n))||Single.IsInfinity(item.P(n)))return false;
-   for(int n=6;n<=20;n++)if(n!=6&&n!=7&&n!=10&&n!=11&&n!=12&&n!=15&&(dashed?(n!=8&&n!=9&&n!=17):(n!=13&&n!=14&&n!=16&&n!=17))&&item.P(n)!=0)return false;
+   for(int n=6;n<=(kind<=10?17:20);n++)if(n!=6&&n!=7&&n!=10&&n!=11&&n!=12&&n!=15&&(dashed?(n!=8&&n!=9&&n!=17):(n!=13&&n!=14&&n!=16&&n!=17))&&item.P(n)!=0)return false;
    if(item.P(12)!=0&&item.P(12)!=1)return false;
    if(dashed&&(item.P(6)<short.MinValue||item.P(6)>short.MaxValue||Math.Abs(item.P(8))>32767||Math.Abs(item.P(9))>32767))return false;
    if(!dashed&&(item.P(16)<short.MinValue||item.P(16)>short.MaxValue))return false;

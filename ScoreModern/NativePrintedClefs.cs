@@ -13,7 +13,8 @@ namespace ScoreModern {
    bool primitive=selector>=0&&selector<44||selector==1.81f||selector>-1&&selector<1;
    if(!octave&&!tab&&!libraryDrawing&&!primitive&&(selector<0||selector>5||selector!=(int)selector))return false;
    for(int n=4;n<=7;n++)if(Single.IsNaN(item.P(n))||Single.IsInfinity(item.P(n)))return false;
-   for(int n=8;n<=20;n++)if(n!=15&&n!=10&&item.P(n)!=0)return false;
+   // RC04: original printer also ignores the retained trailing clef words.
+   for(int n=8;n<=20;n++){if(Single.IsNaN(item.P(n))||Single.IsInfinity(item.P(n))||Math.Abs(item.P(n))>32767)return false;if((n==8||n==9||n==11)&&item.P(n)!=0)return false;}
    if(Single.IsNaN(item.P(10))||item.P(10)<-32768||item.P(10)>32767||item.P(10)!=(int)item.P(10))return false;
    short widthSelector=(short)item.P(10);
    if(Single.IsNaN(item.P(15))||Single.IsInfinity(item.P(15)))return false;

@@ -6,7 +6,7 @@ namespace ScoreModern {
    // The original exits before preparing attachments when the body is invisible.
    int kind=(short)(int)source.P(5);if(kind<=-20||(kind>=-10&&kind<=-8))return new List<PrimitiveTextPoint>();
    if(Invisible(source,kind))return new List<PrimitiveTextPoint>();
-   var item=source.Clone();if(item.Count>=13)item.Set(13,0);if(item.Count>=17)item.Set(17,0);item.Set(5,kind);
+   var item=source.Clone();if(item.Count>=13)item.Set(13,0);if(item.Count>=17)item.Set(17,0);for(int n=18;n<=20;n++)if(item.Count>=n)item.Set(n,0);item.Set(5,kind);
    // Repeat signs and narrow multibar bodies skip the ordinary dot/guide pass.
    if((kind==-4&&item.P(6)>=-32768&&item.P(6)<=32767&&item.P(6)!=0)||
       ((kind==-6||kind==-7)&&item.P(6)>0&&item.P(6)<=32767))item.Set(6,0);

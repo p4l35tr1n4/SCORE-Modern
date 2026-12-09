@@ -116,7 +116,7 @@ Build one canonical DLL, then pass `-CoreDllPath <path>` to each application’s
 
 ### Verification scope
 
-Original-executable EPS and saved-score fixtures were collected in an isolated DOSBox-X copy; no installed score/library was modified and no physical printer job was sent. Tests compare named-drawing and harp vertices, slur outline vertices, and complete J output positions; exercise DAT/vector rendering, strict EPS, automatic bounds, Main J, JUST4 and PAGE4; and retain classic pixel and corpus regressions. This is verification of the documented/tested domains, not a claim of exhaustive equivalence for all parameter combinations.
+Original-executable EPS and saved-score fixtures were collected in an isolated DOSBox-X copy; no installed score/library was modified and no physical printer job was sent. Tests compare named-drawing and harp vertices, slur outline vertices, and complete J output positions; exercise DAT/vector rendering, strict EPS, automatic bounds, Main J, JUST4 and PAGE4; and retain classic pixel and corpus regressions. See the accompanying release verification report for final counts and artifact hashes. This is verification of the documented/tested domains, not a claim of exhaustive equivalence for all parameter combinations.
 
 
 ### Unused Code4 auxiliary fields

@@ -1,4 +1,4 @@
-using System;using System.Collections.Generic;using System.Linq;using System.Windows.Forms;
+using System;using System.IO;using System.Collections.Generic;using System.Linq;using System.Windows.Forms;
 namespace ScoreModern {public sealed partial class Editor {
  sealed class OriginalMarginPlan {public Item Selected;public int Index,Count;public bool StagedDeletion,Justified,MissingFontWarning,FontWarningAcknowledged;public float JustifyLeft,JustifyRight;public List<Item> Lines;}
  OriginalMarginPlan originalMarginPlan,originalMarginFontPlan;
@@ -10,7 +10,9 @@ namespace ScoreModern {public sealed partial class Editor {
  // published until the original add/delete-line confirmation is accepted.
  void ReflowOriginalText(string verb,float[] values){
   var selected=canvas.Selected;if(selected==null||selected.P(1)!=16)return;if(canvas.EditModified){pendingEditAcknowledgement=true;Message("Cannot perform function until done editing current item."+Environment.NewLine+"Press any key to continue.");return;}
-  if(values.Length==0)throw new NotSupportedException("RM without a right margin still needs original verification.");float right=values[0],available=(float)((double)right-selected.P(3));if(available<=0)throw new NotSupportedException("RM non-positive line width is prevented.");int requested=values.Length>1?CenterWord(values[1]):0;if(requested<0)return;if(requested==0)requested=999;int index=score.Items.IndexOf(selected);var input=new List<Item>();for(int n=index;n<score.Items.Count&&input.Count<requested;n++){var item=score.Items[n];if(item.P(1)!=16||!SameTextWord(item.P(2),selected.P(2))||!SameTextWord(item.P(3),selected.P(3)))break;input.Add(item);}
+  // Original bare RM can split a font prefix and corrupt the text on
+  // confirmation (RC06 original error capture); require a usable margin.
+  if(values.Length==0)throw new InvalidDataException("RM needs a right margin. Enter RM followed by a horizontal position beyond the start of the text.");float right=values[0],available=(float)((double)right-selected.P(3));if(available<=0)throw new InvalidDataException("RM right margin must be beyond the start of the text.");int requested=values.Length>1?CenterWord(values[1]):0;if(requested<0)return;if(requested==0)requested=999;int index=score.Items.IndexOf(selected);var input=new List<Item>();for(int n=index;n<score.Items.Count&&input.Count<requested;n++){var item=score.Items[n];if(item.P(1)!=16||!SameTextWord(item.P(2),selected.P(2))||!SameTextWord(item.P(3),selected.P(3)))break;input.Add(item);}
   canvas.LayoutScore();int staff=(int)selected.P(2);if(staff<1||staff>32)throw new NotSupportedException("RM staff scale leaves the original table.");float scale=canvas.PageDocument.Tables.Scales[staff];var style=selected.Clone();if(SameTextWord(style.P(5),0))style.Set(5,1);if(SameTextWord(style.P(6),0))style.Set(6,1);style.Set(10,0);
   // Original2D55:08EE..09EE retains two literal bytes after each
   // underscore, including each underscore of an outlined-font prefix.

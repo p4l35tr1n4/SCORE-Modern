@@ -7,7 +7,7 @@ The DLL contains recovered calculation and state routines. The Windows executabl
 ## Set up a C# client
 
 1. Extract `ScoreModern.dll` from the build you want to use into a folder for your project. Keep that exact binary with your application. The DLL reports assembly version `0.0.0.0`, so that metadata alone cannot identify the release or guarantee compatibility.
-2. In a **Console App (.NET Framework)** project, use **Add Reference → Browse** and select the DLL. Set **Copy Local** to true so the loader can find it beside the client executable. Use a compatible .NET Framework installation on Windows. The release build was compiled with the .NET Framework v4 compiler and references `mscorlib`, `System`, `System.Core`, and `System.Numerics`.
+2. In a **Console App (.NET Framework)** project, use **Add Reference â†’ Browse** and select the DLL. Set **Copy Local** to true so the loader can find it beside the client executable. Use a compatible .NET Framework installation on Windows. The release build was compiled with the .NET Framework v4 compiler and references `mscorlib`, `System`, `System.Core`, and `System.Numerics`.
 3. Add `using ScoreModern.RecoveredFragments;` in C#. Configure application resources separately if the workflow calls for them. The examples below only need the managed DLL and the .NET Framework.
 
 ### Working example
@@ -158,13 +158,13 @@ float rawDrawingOffset = ScoreVersionControls.DrawingOffset(true, 2f); // 300
 short meterWidthSelector = ScoreVersionControls.MeterThicknessSelector(true, -2f);
 ```
 
-Existing public selector/spacing signatures remain as classic overloads. The new explicit overloads opt into SCOR4. Supply the same version to geometry, bounds and layout; do not infer it from an ordinary MUS trailer. DLL file and informational version are 0.3.61.2; assembly version remains 0.0.0.0. The EXE supplies resource resolution, print state restoration and UI. Build both applications using `-CoreDllPath` with the same canonical binary.
+Existing public selector/spacing signatures remain as classic overloads. The new explicit overloads opt into SCOR4. Supply the same version to geometry, bounds and layout; do not infer it from an ordinary MUS trailer. DLL file and informational version are 0.3.61.1; assembly version remains 0.0.0.0. The EXE supplies resource resolution, print state restoration and UI. Build both applications using `-CoreDllPath` with the same canonical binary.
 
 
 For command-line EPS, select the version explicitly with `--score-profile=scor4` or `--score-profile=311`. If omitted, the saved interface preference is used. For example:
 
 ```powershell
-.\ScoreModernX.exe --export-eps C:\SCORE4 page.MUS page.EPS --score-profile=scor4 --notation=vector --type1-fonts=C:\SCORE4\PSFONTS
+.\ScoreModern.exe --export-eps C:\SCORE4 page.MUS page.EPS --score-profile=scor4 --notation=vector --type1-fonts=C:\SCORE4\PSFONTS
 ```
 
 Core uses `ScoreModern.exe` with the same arguments. These flags select process-local rendering semantics and do not rewrite the saved profile or score.
@@ -177,3 +177,9 @@ Core uses `ScoreModern.exe` with the same arguments. These flags select process-
 `InputMeterDuration.TryQuarterBeats(float numerator, float denominator, float secondNumerator, float secondDenominator, out float beats)` calculates logical quarter-note duration. It supports numeric, common/cut and composite signatures. A shared second denominator is selected by zero. It returns false for nonfinite/invalid inputs and single-number graphics without a beat unit. No UI, file I/O or global preference state is involved.
 
 The prior 1,548 public declarations remain. Four declarations are added (two types and two methods). Both fragment source trees produce the same 1,552 public declarations. Application-layer Parts state, resource transactions and SMX slur continuation remain outside the DLL.
+
+## Recovery source revision — DLL 0.3.61.11
+
+Core loads `ScoreModern.dll`; SMX loads `ScoreModernX.dll`. Their assembly titles and product identities remain distinct. File/informational version 0.3.61.11 records the shared recovery changes; the stable assembly version and public calling signatures are unchanged.
+
+`BeamStemAdjustment.ApplyScor4Selected` retains all candidate beams, cue-matched interpolation, partial intervals and French treatment through its host caller. Intermediate stores follow the original single-precision boundaries, including the non-pop interpolation store before cue division. `InputEditInverse.Project` accepts the measured unused finite tails through P20 on key, meter and bar records; these fields do not invent new inverse-input tokens. Native text-head, printer and PAGE integration remain host responsibilities. Research-only arithmetic/flag models remain outside the DLL build list; see `ScoreReverseEngineering/NativeFragments/PRODUCTION-AND-RESEARCH.md`.
