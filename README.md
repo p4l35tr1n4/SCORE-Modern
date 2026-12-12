@@ -16,6 +16,4 @@ See the [Programmer's Manual](ScoreModern/TechnicalManual/README.md), [SCOR4 cha
 
 ## Publication scope
 
-Only Core application and Core DLL source, build inputs, documentation and source assets are published. Extension application and scripting implementation, compiled binaries, releases, user settings, fonts, licensed SCORE resources and private test captures are excluded.
-
-Publication sources use portable startup defaults and a generic legacy version label. Personal identifiers, machine-specific paths and installation identity fingerprints are removed. Copyright and third-party attribution notices remain intact. Original-runtime proof programs require separately supplied resources; their installation-specific executable digest, where needed, is supplied through `SCORE_REFERENCE_SHA256` rather than distributed in source.
+Only Core application and Core DLL source, build inputs, documentation and source assets are published. Extension application and scripting implementation, compiled binaries, releases, user settings, fonts, and licensed SCORE resources are excluded.
