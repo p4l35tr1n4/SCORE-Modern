@@ -120,6 +120,12 @@ namespace ScoreModern {
   }
   internal bool CanTrackNote(Canvas canvas,Item item){NativeNotationContext context;if(canvas.PageDocument==null||!canvas.PageDocument.Contexts.TryGetValue(item,out context))return false;float scale,x,y;NativeScanMusicVectors.HeadProjection(item,context,out scale,out x,out y);return heads.MatchesScale(scale);}
   internal NativeFreshDisplayArray ReadActive(){return Snapshot();}
+  internal Point? RetainedItemPoint(int ordinal){
+   if(lastPointers==null||ordinal<1||ordinal>=lastPointers.Length)return null;
+   int index=lastPointers[ordinal-1]+1;
+   if(index>=x.Length)return null;
+   return new Point(x[index],y[index-1]);
+  }
   internal Point? RetainedLastItemPoint(){
    if(lastPointers==null||lastPointers.Length<2)return null;
    int index=lastPointers[lastPointers.Length-2]+1;

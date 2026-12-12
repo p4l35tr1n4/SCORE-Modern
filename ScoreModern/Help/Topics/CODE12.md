@@ -413,3 +413,6 @@ Notice these font codes for special characters:
 ```
 
 First number after chord name and semicolon is the chord ID. The numbers are arbitrary and could be used for any chord name. Chord fingerings = exactly 6 characters.  Fret numbers 1-6 are used in addition to x (=don't play) and o (=open string). Number 0 leaves that string with no mark. Note that this fret ID system is similar to P13, except here use "x" and "o" in place of 9 and 8.
+
+
+See [original DAT display boundaries](DAT.md) for the separately verified screen routes, resource history and safe limits.

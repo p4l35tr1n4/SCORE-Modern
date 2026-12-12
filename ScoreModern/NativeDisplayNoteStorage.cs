@@ -252,7 +252,12 @@ namespace ScoreModern {
   }
   void ObserveDisplayExit(bool abort){
    if(!physicalDisplayKnown)return;
-   if(!physicalDisplayNotePending){if(canvas.EditModified||abort)InvalidateDisplayStorage();return;}
+   if(!physicalDisplayNotePending){
+    // Code13 has no preview vectors. An unchanged abort leaves both banks,
+    // including the word read by past-final centring, intact (D03).
+    bool emptyAbort=abort&&!canvas.EditModified&&TrackedInvisibleItem(canvas.Selected)&&DisplayResourcesMatch()&&physicalDisplayMusic!=null&&physicalDisplayMusic.SequenceEqual(score.Encode());
+    if(canvas.EditModified||abort&&!emptyAbort)InvalidateDisplayStorage();return;
+   }
    bool same=!abort&&canvas.EditModified&&canvas.Selected!=null&&
     score.Items.IndexOf(canvas.Selected)==physicalDisplayNoteIndex&&DisplayResourcesMatch()&&
     physicalDisplayWorkingScore!=null&&score.Items.Count==physicalDisplayWorkingScore.Items.Count&&
@@ -272,6 +277,7 @@ namespace ScoreModern {
    }catch(Exception error){if(!DisplayScanFailure(error))throw;InvalidateDisplayStorage();}
   }
   bool BeginTrackedDisplayAbort(){
+   if(physicalDisplayKnown&&!physicalDisplayNotePending&&!canvas.EditModified&&TrackedInvisibleItem(canvas.Selected)&&DisplayResourcesMatch()&&physicalDisplayMusic!=null&&physicalDisplayMusic.SequenceEqual(score.Encode()))return true;
    return physicalDisplayKnown&&physicalDisplayNotePending&&canvas.Selected!=null&&
     score.Items.IndexOf(canvas.Selected)==physicalDisplayNoteIndex&&DisplayResourcesMatch()&&
     physicalDisplayWorkingMusic!=null&&physicalDisplayWorkingMusic.SequenceEqual(score.Encode());

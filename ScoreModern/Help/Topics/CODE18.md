@@ -76,3 +76,6 @@ P13 = PostScript Font Substitution. To substitute the font in FM##.PSC, set p13=
 P14 = 1 = suppresses recognition by LJ routine (0 = normal)
 
 P15 = horizontal offset from P3 position.  (LJ will ignore item.)
+
+
+See [original DAT display boundaries](DAT.md) for the separately verified screen routes, resource history and safe limits.

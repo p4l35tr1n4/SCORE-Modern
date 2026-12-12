@@ -19,7 +19,7 @@ namespace ScoreModern {
    // The shared line supplier compares the original P5 word against 999.
    // At this boundary it emits a three-point path around the lower endpoint.
    if(kind>=999){
-    if(!DefaultCenteredDash(source))throw new NotSupportedException("DAT high barline controls need verification.");
+    if(!DatCenteredDash(source))throw new NotSupportedException("DAT high barline controls need verification.");
     points.AddRange(CenteredDash(x,bottom,scale));
     return points;
    }
@@ -57,6 +57,10 @@ namespace ScoreModern {
    yield return new PrimitiveTextPoint{X=xx,Y=NativeNotationContext.Word(F((double)bottom+half),false),Operation=1};
    yield return new PrimitiveTextPoint{X=xx,Y=NativeNotationContext.Word(bottom,false),Operation=0};
    yield return new PrimitiveTextPoint{X=xx,Y=NativeNotationContext.Word(F((double)bottom-half),false),Operation=0};
+  }
+  static bool DatCenteredDash(Item item){
+   return DefaultCenteredDash(item)||item.Staff>=1&&item.Staff<=2&&(item.P(4)==1||item.P(4)==2)&&
+    (item.Count==5||item.Count==6&&(item.P(6)==0||item.P(6)==1))&&item.P(5)>=999&&item.P(5)<=32766;
   }
   internal static bool DefaultCenteredDash(Item item){
    float style=item.P(5);

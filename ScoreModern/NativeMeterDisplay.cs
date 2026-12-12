@@ -6,7 +6,7 @@ namespace ScoreModern {
   internal static bool ValidSize(float size){return !Single.IsNaN(size)&&!Single.IsInfinity(size)&&Math.Abs(size)<=32767;}
   public static List<NativeMeterNumber> Prepare(Item item,NativeNotationContext page,bool printed=false,bool scor4=false){
    if(item.Code!=18||page==null)return null;float numerator=item.P(5),denominator=item.P(6),size=item.P(7);
-   if(numerator<0||numerator>=90||denominator<0||denominator>=100)return null;numerator=(short)(int)numerator;denominator=(short)(int)denominator;bool zeroMeter=numerator==0&&denominator==0;if(zeroMeter)denominator=1;
+   if(numerator<0||(printed?numerator>=90:numerator>90)||denominator<0||denominator>=100)return null;numerator=(short)(int)numerator;denominator=(short)(int)denominator;bool zeroMeter=numerator==0&&denominator==0;if(zeroMeter)denominator=1;
    if(!ValidSize(size))return null;if(BitConverter.ToInt32(BitConverter.GetBytes(size),0)==Int32.MinValue)return null;
    // 0B0D:06BA uses the carried compound-meter origin at DS:C558.
    bool separateDenominator=item.P(9)==-1;

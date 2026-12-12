@@ -44,7 +44,7 @@ namespace ScoreModern {
      result.Add(NativeTrillGlyph.Prepare(markSize,markX,F((double)n.NoteY+delta-n.Scale*7),n.Scale));
      return result;
     }
-    if(markControl>0&&Math.Abs(n.Pitch)%2==1&&(direction==1?n.Pitch>=5:n.Pitch<=9))
+    if(markControl>0&&Math.Abs(n.Pitch)%2==1&&(n.StemKind==1&&n.Pitch>=5||n.StemKind==2&&n.Pitch<=9))
      delta=F((double)delta-direction*n.StaffStep);
     int count=multi-24;
     float dotX=F((double)markX+(2.0-(count-1)*4.300000190734863)*n.Scale);

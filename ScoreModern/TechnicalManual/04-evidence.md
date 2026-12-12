@@ -28,3 +28,14 @@ The recovery-completion batch distinguishes reachable engraving gaps from unused
 The new observations cover SCOR4 key-bearing presets and selected notes under overlapping/partial beams; shared H/HS staff controls; unused rest, meter, key, clef and barline words; text-head attachments and their converter state; command-file recovery after input errors; additional input-position words; EDI unused tails; and fresh native PAGE ranges and partial bars. Screen-vector comparisons and printer comparisons are independent. PAGE comparisons exclude only its explicitly unwritten footer word. DPY physical histories remain distinct from labelled logical reconstructions.
 
 A recovered screen path does not establish printer fidelity. In particular, original F6 fails while printing the measured ordinary-articulation text alias, and the negative-P11 alias fixture loses its note transform in original EPS. Both print combinations retain an explicit guard; their DAT routes are independently compared. Bare RM's unusable zero-width behavior, invalid input histories, hardware-dependent effects, and unclassified executable entries are reported as boundaries. MIDI playback remains outside this batch.
+
+
+## DAT completion review — 12 December 2026
+
+The reconciled D01–D18 batch is recorded in `work/dat-completion-20261212`. Its original-backed comparisons distinguish scalar-reader policy, special meter dispatch, SCOR4 screen verticals, retained display centring, packed zoom, text directories, alias attachments, finite auxiliary matrices, rest and arc boundaries, reset replies, number formatting, high barlines, resource histories and fault boundaries. The batch ledger records exact final build identities and pass/fail results; this paragraph is not a blanket equivalence claim.
+
+Screen and printer acceptance remain separate. Resource-policy rejections do not establish unavailable font geometry. The ten-slot font history and named-bank FIFO are separate caches. The named-bank reader compares five-byte names; its measured resident limits are 18 banks, 180 directory entries and 12000 words. Source records survive load-time filename replies and retained-only controls unchanged.
+
+Original wave/dash probes stop after a bounded number of requests. They demonstrate lack of numeric progress without letting the guest exhaust its array. A sloped-dash probe returns with an infinite working slope. Reserved-command coordinates and initial arc indices outside the trigonometric table remain invalid-storage boundaries. Existing capacity-handler and raster-divide proofs retain their own scopes; a register-level fault proof is not automatically a natural musical-input witness.
+
+The Help topic [DAT display boundaries](../Help/Topics/DAT.md) gives the practical interpretation. The final reconciliation supersedes historical missing-feature lists only for its declared fixtures and dispositions. FM41/FM50 identity deferrals remain explicit.

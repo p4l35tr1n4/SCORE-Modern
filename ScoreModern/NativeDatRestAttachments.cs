@@ -34,8 +34,8 @@ namespace ScoreModern {
    if(hundreds==1||tens==1)return units==1?4.449999809265137f:hundreds==1?4.550000190734863f:4.699999809265137f;
    return units==1?4.599999904632568f:4.900000095367432f;
   }
-  internal static short NumberFont(Item i,DrawingLibrary library){
-   int control=(int)i.P(14);if(i.P(14)!=control)throw new NotSupportedException("Fractional rest numeral font controls need verification.");
+  internal static short NumberFont(Item i,DrawingLibrary library,bool dat=false){
+   int control=(int)i.P(14);if(i.P(14)!=control&&!(dat&&(i.P(14)==1.5f||i.P(14)==2.5f)))throw new NotSupportedException("Fractional rest numeral font controls need verification.");
    if(control==0){
     if(library==null)throw new NotSupportedException("External rest numeral preference unavailable.");
     control=NativePreferences.Read(library.Root).Word("REST",6);
@@ -82,23 +82,24 @@ namespace ScoreModern {
    return new List<PrimitiveTextPoint>{new PrimitiveTextPoint{X=left,Y=low,Operation=1},new PrimitiveTextPoint{X=left,Y=high},new PrimitiveTextPoint{X=right,Y=low,Operation=1},new PrimitiveTextPoint{X=right,Y=high},new PrimitiveTextPoint{X=left,Y=top,Operation=2},new PrimitiveTextPoint{X=right,Y=top},new PrimitiveTextPoint{X=right,Y=bottom},new PrimitiveTextPoint{X=left,Y=bottom}};
   }
   public static List<PrimitiveTextPoint> Number(Item i,NativeNotationContext page,NativeDatGlyphs dat,DrawingLibrary library,ScoreText text){
-   bool european=i.P(5)>=-19&&i.P(5)<=-11;if((!european&&(i.P(5)<-7||i.P(5)>10))||i.P(5)!=(int)i.P(5)||(!european&&(Single.IsNaN(i.P(6))||i.P(6)<0||i.P(6)>32767))||(european&&(i.P(6)<0||Single.IsNaN(i.P(6))||Single.IsInfinity(i.P(6))))||i.P(8)<1||i.P(8)>999||i.P(8)!=(int)i.P(8)||text==null)throw new NotSupportedException("Rest numeral body outside the measured DAT path.");
+   bool european=i.P(5)>=-19&&i.P(5)<=-11;if((!european&&(i.P(5)<-7||i.P(5)>10))||i.P(5)!=(int)i.P(5)||(!european&&(Single.IsNaN(i.P(6))||i.P(6)<0||i.P(6)>32767))||(european&&(i.P(6)<0||Single.IsNaN(i.P(6))||Single.IsInfinity(i.P(6))))||(!(i.P(8)>=1&&i.P(8)<=999&&i.P(8)==(int)i.P(8))&&i.P(8)!=.5f&&i.P(8)!=1000)||text==null)throw new NotSupportedException("Rest numeral body outside the measured DAT path.");
    for(int n=9;n<=20;n++)if(i.P(n)!=0&&n!=11&&n!=12&&n!=14&&n!=15&&n!=16&&!(n==9&&(i.P(n)==-1||(i.P(5)<=-2&&i.P(n)>0))))throw new NotSupportedException("Rest numeral auxiliary controls outside the measured DAT path.");
+   if((int)i.P(8)==0){var unnumbered=i.Clone();foreach(int field in new[]{8,11,12,14,16})unnumbered.Set(field,0);return NativeScanMusicVectors.Prepare(unnumbered,page,dat,library,text);}
    if(CueEuropeanNumber(i))return EuropeanBody(i,page,dat,library,text);
-   NativeNotationContext context;var body=NumeralText(i,page,library,text,out context);string value=((int)i.P(8)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+   NativeNotationContext context;var body=NumeralText(i,page,library,text,out context,true);string value=NativeNumberDisplay.Value((int)i.P(8));
    var points=text.ScanStrokeText(body,value,context,0);
    var rest=i.Clone();rest.Set(8,0);rest.Set(11,0);rest.Set(12,0);rest.Set(14,0);rest.Set(16,0);if(i.P(5)==-5){var shape=LongBody(i,page);shape.AddRange(points);return shape;}var bodyPoints=NativeScanMusicVectors.Prepare(rest,page,dat,library,text);
    // Original 0F73:0C0F..0C98 emits the screen guide before the numeral.
    if(i.P(6)>=5&&i.P(5)>=-2){points.InsertRange(0,bodyPoints.GetRange(0,2));bodyPoints.RemoveRange(0,2);}
    points.AddRange(bodyPoints);return points;
   }
-  internal static Item NumeralText(Item i,NativeNotationContext page,DrawingLibrary library,ScoreText text,out NativeNotationContext context){
-   short font=NumberFont(i,library);float size=i.P(12)==0?1:i.P(12);if(Single.IsNaN(size)||Single.IsInfinity(size))throw new NotSupportedException("Rest numeral size outside the measured finite domain.");
+  internal static Item NumeralText(Item i,NativeNotationContext page,DrawingLibrary library,ScoreText text,out NativeNotationContext context,bool dat=false){
+   short font=NumberFont(i,library,dat);float size=i.P(12)==0?1:i.P(12);if(Single.IsNaN(size)||Single.IsInfinity(size))throw new NotSupportedException("Rest numeral size outside the measured finite domain.");
    float cue=i.P(15)==0&&Math.Abs((int)i.P(4))>=100?.699999988079071f:1,scale=EffectiveScale(i,page),width=F((double)NumberWidth((int)i.P(8))*size);
    float origin=i.P(9)>0?F((double)i.P(9)*150):page.Prepared.X;if(i.P(5)==-5){LongBody(i,page);origin=F((double)i.P(9)*150);origin=F(((double)origin-page.Prepared.X)*.5-(double)scale*8+page.Prepared.X);}
    float shift=F(((i.P(5)==-4?3.4000000953674316:1.4199999570846558)-(double)width)*scale*cue*6),x=F((double)i.P(16)*150+origin+shift),height=F((double)(i.P(15)!=0?i.P(4):i.P(4)%100)+i.P(11)+12),y=page.Vertical(height);
    float h=F((double)size*cue*1.2000000476837158*(i.P(15)==0?1:i.P(15)));var body=Item.Make(16,i.P(2),i.P(3),i.P(4),i.P(14)==0?1.0499999523162842f:1,h,0,font,0,0,0,1,0);
-   string value=((int)i.P(8)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+   string value=NativeNumberDisplay.Value((int)i.P(8));
    context=new NativeNotationContext{Staff=page.Staff,RawBase=page.RawBase,StaffBases=page.StaffBases,Prepared=page.Prepared,Projection=page.Projection};context.Prepared.X=x;context.Prepared.Y=y;
    text.Set(body,value,page.Scale);return body;
   }

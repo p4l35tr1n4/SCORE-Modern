@@ -46,3 +46,6 @@ ZZ n = zoom to size n with center of screen located at last item entered or edit
 ║     BUT only BEFORE any of an item's parameters have been changed.         ║
 ╚════════════════════════════════════════════════════════════════════════════╝
 ```
+
+
+See [original DAT display boundaries](DAT.md) for the separately verified screen routes, resource history and safe limits.

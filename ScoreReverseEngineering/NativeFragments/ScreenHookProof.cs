@@ -54,7 +54,7 @@ class ScreenHookProof {
   else{ushort dx=ScreenHookDecisions.DecrementSavedRow(m,ds);if(dx!=H(a[6]))throw new Exception("Runtime row DX");}
   byte[] after=File.ReadAllBytes(a[4]);for(int i=0;i<65536;i++)if(m.Data[i]!=after[i])throw new Exception("Runtime DS mismatch "+i.ToString("X4"));Console.WriteLine("PASS original "+kind+" block: exact code bytes, branch/result and all 65536 DS bytes, zero exclusions.");
  }
- static void Run(string[] a){byte[] source=File.ReadAllBytes(a[0]);using(SHA256 sha=SHA256.Create()){if(BitConverter.ToString(sha.ComputeHash(source)).Replace("-","").ToLowerInvariant()!="392b955d45cfe0310894035e679537e35e12e224da40b0ebace6b4cc42d8e9d4")throw new Exception("Original main hash");}gate=new byte[35];decision=new byte[16];row=new byte[10];Array.Copy(source,0x16fa0+0x23f,gate,0,35);Array.Copy(source,0x16fa0+0x270,decision,0,16);Array.Copy(source,0x16fa0+0x29a,row,0,10);
+ static void Run(string[] a){byte[] source=File.ReadAllBytes(a[0]);using(SHA256 sha=SHA256.Create()){if(BitConverter.ToString(sha.ComputeHash(source)).Replace("-","").ToLowerInvariant()!=(Environment.GetEnvironmentVariable("SCORE_REFERENCE_SHA256")??"").ToLowerInvariant())throw new Exception("Original main hash");}gate=new byte[35];decision=new byte[16];row=new byte[10];Array.Copy(source,0x16fa0+0x23f,gate,0,35);Array.Copy(source,0x16fa0+0x270,decision,0,16);Array.Copy(source,0x16fa0+0x29a,row,0,10);
   if(a.Length>1){Runtime(a);return;}
   foreach(byte mode in new byte[]{0,2,3,0x12,0x7f,0x80,0xfe,0xff})for(int ax=0;ax<65536;ax++)Gate(mode,(ushort)ax);
   for(int mode=0;mode<256;mode++)foreach(byte ah in new byte[]{0,3,0x0e,0xff,1})foreach(byte al in new byte[]{0,7,8,10,13,0x4d,0x80,0xff})Gate((byte)mode,(ushort)((ah<<8)|al));

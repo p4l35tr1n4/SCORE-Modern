@@ -28,6 +28,7 @@ namespace ScoreModern {public sealed partial class Editor {
   catch(Exception error){if(!DisplayScanFailure(error))throw;InvalidateDisplayStorage();}
  }
  void ObserveDisplayLoad(bool restart=false){
+  canvas.RetainedItemCenter=item=>TrackedDisplayArray()==null?null:physicalDisplayStorage.RetainedItemPoint(score.Items.IndexOf(item)+1);
   canvas.RetainedDisplayCenter=null;
   physicalDisplayReferenceRedrawPending=false;
   if(!restart)canvas.RetainedRestartPoint=null;

@@ -147,3 +147,6 @@ The 0 horizontal (X) coordinate is simply p3=0 for any staff.
 The 0,0 position for a staff is three p4 units below the staff.  As staves with p4=0 are resized, their bottom staff lines remain in the same location, but the location of an item at p4=0 on that staff will change in proportion to the size of a single p4 multiplied by 3 (because the p4=0 location of an item attached to that staff will be three p4 units below the staff.)
 
 If stafflevel variable is added to pp5 or to pp6, the result will be like that of pp4.  Thus the value in p5 and p6 corresponds to p4 units above/below the AbsoluteVerticalCoordinate
+
+
+See [original DAT display boundaries](DAT.md) for the separately verified screen routes, resource history and safe limits.

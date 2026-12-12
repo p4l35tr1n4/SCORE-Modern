@@ -338,7 +338,7 @@ These blocks preserve the selected original extraction or comparison records ver
 
 ````json
 {
-  "source_sha256": "1a21a97099b53a2b4a1a02fb19a9edee75ef6c7fe37bce71c9886222cb74d781",
+  "source_sha256": "[installation-specific digest omitted]",
   "x_offset": 168138,
   "y_runtime_offset": 1170,
   "y_compiled_nonzero_run_offset": 168393,
@@ -420,7 +420,7 @@ These blocks preserve the selected original extraction or comparison records ver
 ````json
 {
   "source": "work/score-unpacked/SCORE-MAIN.bin",
-  "sha256": "392b955d45cfe0310894035e679537e35e12e224da40b0ebace6b4cc42d8e9d4",
+  "sha256": "installation-specific digest omitted",
   "all_runtime_values_equal_original_initial_data": true,
   "constants": [
     {

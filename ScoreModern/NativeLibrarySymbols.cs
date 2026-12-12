@@ -19,7 +19,7 @@ namespace ScoreModern {
    int number=(int)i.P(5),alias=Array.IndexOf(AliasIds,number);
    for(int n=3;n<=20;n++)if(Single.IsNaN(i.P(n))||Single.IsInfinity(i.P(n))||Math.Abs(i.P(n))>32767)throw new NotSupportedException("DAT alias input outside the finite signed-word domain.");
    if(alias<0||text==null)throw new NotSupportedException("DAT library text alias controls outside the measured route.");
-   foreach(int n in new[]{12,14,17,18,19,20})if(i.P(n)!=0)throw new NotSupportedException("DAT library text alias auxiliary controls need verification.");
+   foreach(int n in new[]{12,14,17,18,19,20})if(!NativeDatRetainedControls.Measured(i.P(n)))throw new NotSupportedException("DAT library text alias auxiliary controls need verification.");
    float h=F(i.P(6)%100);if(!Present(h))h=1;float v=Present(i.P(7))?i.P(7):h;float size=number<50?1:1.0499999523162842f;
    var body=Item.Make(16,i.P(2),i.P(3),i.P(4),number<50?1:size,F((double)h*size),number<50?i.P(7):F((double)v*size),(short)(int)i.P(11)!=0?(short)(int)i.P(11):alias<3?1000:1002,0,number<50?.6000000238418579f:0,(short)(int)i.P(11)==0?i.P(11):0,1,0);
    var context=new NativeNotationContext{Staff=page.Staff,RawBase=page.RawBase,StaffBases=page.StaffBases,Prepared=page.Prepared,Projection=page.Projection};context.Prepared.X=F((double)page.Prepared.X+i.P(15)*150);
@@ -29,7 +29,7 @@ namespace ScoreModern {
   public static List<PrimitiveTextPoint> ScanGlyph(Item i,NativeNotationContext page,DrawingLibrary library){
    for(int n=3;n<=20;n++)if(Single.IsNaN(i.P(n))||Single.IsInfinity(i.P(n))||Math.Abs(i.P(n))>32767)throw new NotSupportedException("DAT library input outside the finite signed-word domain.");
    if(i.P(5)<0||i.P(5)>=3000||IsTextAlias((int)i.P(5))&&(short)(int)i.P(11)>=0)throw new NotSupportedException("DAT library selector outside the recovered glyph route.");
-   for(int n=16;n<=20;n++)if(i.P(n)!=0&&n!=16&&n!=20)throw new NotSupportedException("DAT library extended controls need verification.");
+   for(int n=16;n<=20;n++)if(!NativeDatRetainedControls.Measured(i.P(n))&&n!=16&&n!=20)throw new NotSupportedException("DAT library extended controls need verification.");
    int number=(int)i.P(5);Glyph glyph;if(!library.Symbols.TryGetValue(number,out glyph))throw new InvalidDataException("External library glyph unavailable.");
    float h=F(i.P(6)%100);if(!Present(h))h=1;float v=Present(i.P(7))?i.P(7):h;
    // Expanded Code9 DRW coordinates use full scale below50; primitive/cache factors are separate.

@@ -28,11 +28,20 @@ namespace ScoreModern {
    for(int angle=start;angle<=stop;angle+=step){float dx,dy;CircleTablePoint(angle,out dx,out dy);result.Add(new PrimitiveTextPoint{X=(float)((double)dx*h+x),Y=(float)((double)dy*v+y),Operation=(short)(angle==start?(fill?2:1):0)});}return result;
   }
   internal List<PrimitiveTextPoint> ShapeCircle(float scale,float x,float y,float horizontal,float vertical,bool fill,int step,int start,int stop){
-   var points=Circle(scale,x,y,horizontal,vertical,fill,step,start,Math.Min(stop,360));
-   if(stop>360){
-    foreach(var point in Circle(scale,x,y,horizontal,vertical,false,step,0,stop-361)){
-     var next=point;next.Operation=0;points.Add(next);
-    }
+   if(start<0||start>360||stop>16383||step==0||step< -180||step>16383)throw new NotSupportedException("DAT circle index or increment leaves the verified table/word domain.");
+   // Original0A97:063B..0806. Negative increments select a nearest divisor
+   // of180 for the dash length; the table advances by one degree within dashes.
+   int dash=0;
+   if(step<0){int toward=step,away=step;while(true){if(180%toward==0){dash=-toward;break;}away--;if(180%away==0){dash=-away;break;}toward++;}}
+   int angle=start,remaining=stop,countdown=dash+1;short op=(short)(fill?2:1);
+   float radius=(float)((double)scale*.03500000014901161),h=(float)((double)horizontal*radius),v=(float)((double)vertical*radius);
+   var points=new List<PrimitiveTextPoint>();
+   while(true){float dx,dy;CircleTablePoint(angle,out dx,out dy);points.Add(new PrimitiveTextPoint{X=(float)((double)dx*h+x),Y=(float)((double)dy*v+y),Operation=op});op=0;
+    if(points.Count>30000)throw new NotSupportedException("DAT circle exceeds the verified vector capacity.");
+    if(dash!=0){if(--countdown==0){angle+=dash;countdown=dash+1;op=1;}else angle++;}else angle+=step;
+    if(angle>16383)throw new NotSupportedException("DAT circle increment overflows the signed table-index word.");
+    if(angle>remaining)break;
+    if(angle>=361){angle=0;remaining-=361;}
    }
    return points;
   }
@@ -117,6 +126,7 @@ namespace ScoreModern {
     float dotFraction=F(i.P(9)%1);if(dotFraction>.8999999761581421)dotFraction=F(.8999999761581421-dotFraction);if((int)i.P(9)>=1000)dotFraction=F(.2840000092983246+dotFraction);float aliasDotX=F((double)endX+F(((double)dotFraction*60+18)*n.Scale));
     for(int dot=0;dot<n.DotCount;dot++){points.AddRange(dat.Expand(24,1,1,n.Scale,aliasDotX,n.DotY));aliasDotX=F((double)aliasDotX+n.Scale*13);}
     if(i.P(11)!=0&&Math.Abs(i.P(11))<30){var mark=i.Clone();if(selector==81){var alias=NativeLibrarySymbols.AliasTextItem(symbol,context,text);mark.Set(13,text.PrepareLayout(alias,alias.Text,context.Scale,previousFont).Width);mark.Set(14,BitConverter.ToSingle(System.Text.Encoding.ASCII.GetBytes("BODN"),0));}mark.Set(5,up?10:20);mark.Set(10,0);var attachment=NativePrintedTextHeads.AttachmentPage(page,endX);var markNote=NativeNoteDetails.PrepareDat(mark,attachment);markNote.StemKind=stemKind;markNote.SignedStemLength=F(((double)extra+extension+7)*n.Scale*7)*(up?1:-1);var requests=NativeNoteAttachments.Marks(mark,attachment,markNote);if(requests==null)throw new NotSupportedException("Text-head mark context outside the recovered route.");foreach(var request in requests)points.AddRange(request.Glyph<=44?dat.Expand(request.Glyph,request.Horizontal,request.Vertical,n.Scale,request.X,request.Y):dat.ExternalDrawing(request.Glyph,request.Horizontal,request.Vertical,n.Scale,request.X,request.Y));}
+    else if(i.P(11)==99){var heavy=i.Clone();heavy.Set(5,up?10:20);heavy.Set(10,0);var attachment=NativePrintedTextHeads.AttachmentPage(page,endX);var line=NativeNoteAttachments.HeavyLine(heavy,attachment);if(line==null)throw new NotSupportedException("Alias heavy-line context outside measured state.");points.AddRange(line);}
     else if(i.P(11)!=0){var finger=i.Clone();// Original 1CCA:00A3 converter leaves P13 width; accented-glyph path
     // writes BODN0 over P14/P15. The note fingering reads P13/P14 afterwards.
     // N159 live entry/return snapshots and N155 whole buffers verify this state.
@@ -153,7 +163,7 @@ namespace ScoreModern {
     int pitch=(int)i.P(4)%100;if((rest==-2&&(pitch>=4||pitch<=-7))||(rest==-1&&(pitch>=5||pitch<=-6))){float yy=page.Vertical(F((double)verticalPitch+offset/7.0));points.Add(new PrimitiveTextPoint{X=F((double)origin-8*restScale),Y=yy,Operation=1});points.Add(new PrimitiveTextPoint{X=F((double)origin+25*restScale),Y=yy});}return points;
    }
    if(i.Code==17)return NativeDatKeys.Prepare(i,page,dat);
-   if(i.Code==18&&library!=null&&(i.P(5)==98||i.P(5)==99)){for(int n=16;n<=20;n++)if(n!=16&&i.P(n)!=0)throw new NotSupportedException("Common-time auxiliary control is not yet verified for DAT display.");if(!ScoreVersionControls.MeterThicknessSupported(NativeLibraryLocation.IsScor4(library.Root),i.P(16)))throw new NotSupportedException("Common-time thickness outside supported domain.");Glyph glyph;if(!library.Symbols.TryGetValue(117-(int)i.P(5),out glyph))throw new InvalidDataException("External common-time drawing unavailable.");if(!NativeMeterDisplay.ValidSize(i.P(7)))throw new NotSupportedException("Common-time size outside the measured domain.");float size=i.P(7)==0?1:i.P(7),factor=F(page.Scale*(double)F(size*.75)),origin=F((double)page.Prepared.X+i.P(15)*150);var points=new List<PrimitiveTextPoint>();for(int n=0;n<glyph.Points.Length;n++)points.Add(new PrimitiveTextPoint{X=F(glyph.Points[n].X*(double)factor+origin),Y=F(glyph.Points[n].Y*(double)factor+page.Prepared.Y),Operation=glyph.Operations[n]});short thickness=unchecked((short)(int)i.P(10));if(thickness>0)NativeDatLines.Thickness(points,unchecked((short)(thickness*101)));return points;}
+   if(i.Code==18&&library!=null&&i.P(5)>90&&i.P(5)<=32767&&!Single.IsNaN(i.P(5))&&!Single.IsInfinity(i.P(5))){for(int n=16;n<=20;n++)if(n!=16&&!NativeDatRetainedControls.Measured(i.P(n)))throw new NotSupportedException("Common-time auxiliary control is not yet verified for DAT display.");if(!ScoreVersionControls.MeterThicknessSupported(NativeLibraryLocation.IsScor4(library.Root),i.P(16)))throw new NotSupportedException("Common-time thickness outside supported domain.");Glyph glyph;if(!library.Symbols.TryGetValue(Math.Max(0,117-(short)(int)i.P(5)),out glyph))throw new InvalidDataException("External common-time drawing unavailable.");if(!NativeMeterDisplay.ValidSize(i.P(7)))throw new NotSupportedException("Common-time size outside the measured domain.");float size=i.P(7)==0?1:i.P(7),factor=F(page.Scale*(double)F(size*.75)),origin=F((double)page.Prepared.X+i.P(15)*150);var points=new List<PrimitiveTextPoint>();for(int n=0;n<glyph.Points.Length;n++)points.Add(new PrimitiveTextPoint{X=F(glyph.Points[n].X*(double)factor+origin),Y=F(glyph.Points[n].Y*(double)factor+page.Prepared.Y),Operation=glyph.Operations[n]});short thickness=unchecked((short)(int)i.P(10));if(thickness>0)NativeDatLines.Thickness(points,unchecked((short)(thickness*101)));return points;}
    if(i.Code==18&&text!=null){bool zeroMeter=i.P(5)==0&&i.P(6)==0;if(zeroMeter){i=i.Clone();i.Set(6,1);}var numbers=NativeMeterDisplay.Prepare(i,page,false,NativeLibraryLocation.IsScor4(text.RootDirectory));if(numbers==null)throw new NotSupportedException("Meter controls outside the numeric DAT route.");if(zeroMeter){var z=numbers[0];z.Number=0;numbers[0]=z;}var points=new List<PrimitiveTextPoint>();foreach(var n in numbers){if(n.Number<0||n.Number>99)throw new NotSupportedException("Numeric DAT meter outside the recovered domain.");if(i.P(13)!=0){
       var context=new NativeNotationContext{Staff=page.Staff,RawBase=page.RawBase,Prepared=page.Prepared,Projection=page.Projection};
       context.Prepared.X=n.X;context.Prepared.Y=n.Y;

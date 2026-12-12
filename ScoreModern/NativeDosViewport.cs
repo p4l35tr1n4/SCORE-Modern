@@ -73,7 +73,11 @@ namespace ScoreModern {
    foreach(var item in canvas.Score.Items){short next;var points=NativeDatDrawing.Prepare(item,canvas.PageDocument.Contexts[item],canvas.PageDocument,canvas.Library,canvas.TextLayout,dat,NativeDatDrawing.HeadCache,font,out next);font=next;
     if(item==active||awaitingNext){if(item==active&&item.Code==8&&item.Staff==1&&item.P(8)!=0)points=NativeScanStructuralVectors.ScreenGuide(item,canvas.PageDocument);if(points.Count>0){first=points[0];awaitingNext=false;}else awaitingNext=true;}
    }
-   if(!first.HasValue)throw new NotSupportedException("Centering past the final vector requires retained-buffer verification.");
+   if(!first.HasValue){
+    Point? stored=canvas.RetainedItemCenter==null?null:canvas.RetainedItemCenter(active);
+    if(!stored.HasValue)throw new NotSupportedException("Centering past the final vector requires known retained-buffer history.");
+    first=new PrimitiveTextPoint{X=stored.Value.X,Y=stored.Value.Y};
+   }
    short x=NativeNotationContext.Word(first.Value.X,true),y=NativeNotationContext.Word(first.Value.Y,false);
    OriginX=factor>1?unchecked((short)(213-x/divisor)):(short)20;retainedAnchor=(short)MouseCenterY(canvas);OriginY=unchecked((short)(retainedAnchor+y/divisor));Divisor=divisor;ZoomFactor=factor;
    if(canvas.Selected!=null){var context=canvas.PageDocument.Contexts[active];var point=NativeEditCursorPosition.Get(active,context,divisor,divisor,OriginX,OriginY);short cursorX=(short)point.X,cursorY=(short)point.Y;
@@ -151,7 +155,11 @@ namespace ScoreModern {
   public static bool Command(Canvas canvas,string verb,string rest){
    if(verb!="Z"&&verb!="ZL"&&verb!="ZR"&&verb!="ZU"&&verb!="ZD")return false;
    string[] values=rest.Split(new[]{' ','\t',','},StringSplitOptions.RemoveEmptyEntries);
-   if(verb=="Z"){if(values.Length==0)throw new NotSupportedException("A bare Z rebuild requires the active editor context.");if(values.Length>3)throw new InvalidDataException("Use Z size [horizontal-percent [vertical-percent]].");float[] p=new float[3];for(int n=0;n<values.Length;n++)p[n]=float.Parse(values[n],CultureInfo.InvariantCulture);if(p[0]==0)throw new NotSupportedException("Zero zoom with additional arguments needs rebuild-path verification.");short savedX=OriginX,savedY=OriginY,savedDivisor=Divisor;if(canvas!=null)NativeEditPositionGuide.Set(canvas,null);bool scor4=canvas!=null&&canvas.Scor4Interface;ZoomTo(p[0],p[1],p[2],scor4);if(scor4){canvas.HasZoomCommand=true;canvas.Scor4LiteralZoom=canvas.Selected==null;}
+   if(verb=="Z"){if(values.Length==0)throw new NotSupportedException("A bare Z rebuild requires the active editor context.");if(values.Length>3)throw new InvalidDataException("Use Z size [horizontal-percent [vertical-percent]].");float[] p=new float[3];for(int n=0;n<values.Length;n++)p[n]=float.Parse(values[n],CultureInfo.InvariantCulture);if(p[0]>=100){
+     if(Single.IsInfinity(p[0])||p[0]>=4900)throw new InvalidDataException("Packed zoom requires a recovered zoom size between1 and48.");
+     float encoded=p[0];p[0]=(short)(int)(encoded/100f);p[1]=encoded%100f;p[2]=(float)(12.0/Math.Pow(2.0,p[0]-2.0)+8.0);
+    }
+    if(p[0]==0)throw new NotSupportedException("Zero zoom with additional arguments needs rebuild-path verification.");short savedX=OriginX,savedY=OriginY,savedDivisor=Divisor;if(canvas!=null)NativeEditPositionGuide.Set(canvas,null);bool scor4=canvas!=null&&canvas.Scor4Interface;ZoomTo(p[0],p[1],p[2],scor4);if(scor4){canvas.HasZoomCommand=true;canvas.Scor4LiteralZoom=canvas.Selected==null;}
     if(canvas!=null&&canvas.Selected!=null){var context=canvas.PageDocument.Contexts[canvas.Selected];var cursor=NativeEditCursorPosition.Get(canvas.Selected,context,Divisor,Divisor,OriginX,OriginY);short x=(short)cursor.X,y=(short)cursor.Y;
      //1449:05DA..061A uses AC98..AC9E without refreshing them on this explicit-Z path.
      //06A3..06B8 saved the preceding viewport descriptor in those words.

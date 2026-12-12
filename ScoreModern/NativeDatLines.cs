@@ -24,7 +24,8 @@ namespace ScoreModern {
   internal static void Thickness(List<PrimitiveTextPoint> points,short encoded){
    if(encoded<=0)return;
    int vertical=encoded/100,horizontal=encoded%100;var original=points.ToArray();
-   if((long)original.Length*(1+vertical+horizontal)>30000)throw new NotSupportedException("DAT thickness exceeds the verified buffer domain.");
+   long pathWords=0;foreach(var point in original){if(point.Operation>0||point.CommandOnly)pathWords++;if(!point.CommandOnly)pathWords++;}
+   if(pathWords*(1+vertical+horizontal)>31000)throw new NotSupportedException("DAT thickness exceeds the verified buffer domain.");
    int words=0,copy=0;
    foreach(var p in original){if(p.Operation>0||p.CommandOnly)words++;if(!p.CommandOnly)words++;}
    for(int axis=0;axis<2;axis++){int count=axis==0?vertical:horizontal;for(int n=1;n<=count;n++){
@@ -84,6 +85,14 @@ namespace ScoreModern {
    if(Present(i.P(11)))Hook(a,x,y,i.P(11),unit,ref op);Add(a,x,y,op);Add(a,rightX,rightY,0);op=0;if(Present(i.P(12)))Hook(a,rightX,rightY,i.P(12),unit,ref op);
    Thickness(a,unchecked((short)(W(i.P(10))*(Math.Abs((double)rightX-x)>=Math.Abs((double)rightY-y)?100:1))));Rotate(a,W(i.P(9))!=0?i.P(9):i.P(13),x,y);return a;
   }
+  // SCOR4 P7=-5/P6=0 is a straight vertical segment, separate from SCORE3.11 waves.
+  internal static List<PrimitiveTextPoint> PrintedVertical(Item i,NativeNotationContext p){
+   if(i.Code!=4||i.P(7)!=-5||i.P(6)!=0||i.P(5)>=999)throw new NotSupportedException("Requires the verified SCOR4 printed vertical line.");
+   for(int n=8;n<=20;n++)if(i.P(n)!=0)throw new NotSupportedException("SCOR4 printed vertical-line auxiliary controls need verification.");
+   for(int n=3;n<=5;n++)if(Single.IsNaN(i.P(n))||Single.IsInfinity(i.P(n))||Math.Abs(i.P(n))>32767)throw new NotSupportedException("SCOR4 vertical-line coordinates outside the verified finite domain.");
+   if(p.Scale<=0)throw new NotSupportedException("SCOR4 vertical-line staff scale needs verification.");
+   var result=new List<PrimitiveTextPoint>();Add(result,p.Prepared.X,p.Prepared.Y,1);Add(result,p.Prepared.X,p.Vertical(i.P(5)),0);return result;
+  }
   public static List<PrimitiveTextPoint> Waves(Item i,NativeNotationContext p){
    int kind=W(i.P(7));if(kind>=0)throw new NotSupportedException("DAT waveform type outside the verified route.");
    foreach(int n in new[]{10,11,14,16,17,18,19,20})if(!(n==10||n==11&&kind==-3)&&i.P(n)!=0)throw new NotSupportedException("DAT waveform auxiliary controls need verification.");
@@ -96,12 +105,12 @@ namespace ScoreModern {
    if(kind==-3){
     float step=F((double)sx*72),rise=F((double)sy*84),yy=y,shift=0,drop=0;
     if(Present(i.P(11))){float thick=F(p.Scale/25.0*i.P(11)*50);double radians=Math.Atan((double)sy/sx);float storedAngle=F(radians);shift=F(thick/Math.Sin(radians));drop=F(Math.Tan(storedAngle)*(double)shift*7/6);if(Single.IsNaN(shift)||Single.IsInfinity(shift)||Single.IsNaN(drop)||Single.IsInfinity(drop))throw new NotSupportedException("DAT triangular thickening singularity needs fault verification.");}
-    if(!(step>0))throw new NotSupportedException("DAT triangular waveform step needs verification.");Add(a,x,y,1);
+    if(!(step>0)||!(F((double)x+step)>x))throw new NotSupportedException("DAT triangular-wave spacing is too small to advance at this position.");Add(a,x,y,1);
     for(int n=0;n<30000;n++){x=F((double)x+step);yy=yy==y?F((double)y+rise):y;if(!(yy==y&&Present(i.P(11))))Add(a,x,yy,0);
      if(yy==y&&Present(i.P(11))){Add(a,x,y,2);float shifted=F((double)x-shift);Add(a,shifted,F((double)y-drop),0);Add(a,F((double)shifted-step),F((double)F((double)y+rise)-drop),0);Add(a,F((double)x-step),F((double)y+rise),0);Add(a,x,y,0);Add(a,x,y,1);}
      if(!(x<right)){Thickness(a,unchecked((short)(W(i.P(10))*100)));Rotate(a,angle,originX,originY);return a;}}
     throw new NotSupportedException("DAT triangular waveform exceeds the verified buffer domain.");}
-   float delta=F((double)sx*146);if(!(delta>0))throw new NotSupportedException("DAT waveform step needs verification.");int start=0,end=8;short op=1;
+   float delta=F((double)sx*146);if(!(delta>0)||!(F((double)x+delta)>x))throw new NotSupportedException("DAT wave spacing is too small to advance at this position.");int start=0,end=8;short op=1;
    for(int n=0;n<10000;n++){for(int k=start;k<=end;k++){Add(a,F((double)WaveX[k]*sx+x),F((double)WaveY[k]*sy+y),op);op=0;}if(a.Count>30000)throw new NotSupportedException("DAT waveform exceeds the verified buffer domain.");x=F((double)x+delta);start=1;if(!(x<right)){Thickness(a,unchecked((short)((kind==-1?0:W(i.P(10)))*100)));Rotate(a,angle,originX,originY);return a;}if(!((double)x+delta<right))end=W(i.P(12))==0?9:13;}
    throw new NotSupportedException("DAT waveform loop exceeds the verified buffer domain.");
   }
@@ -119,6 +128,7 @@ namespace ScoreModern {
     double ratio=(count+1.0)*length/gap;float savedRatio=F(ratio);double total=ratio*dy/((double)savedRatio+count);float savedTotal=F(total);length=F(total/(count+1.0));gap=F(((double)dy-savedTotal)/count);
     for(int n=0;n<=10000;n++){point(x,y,1);y=F((double)y+length);point(x,y,0);double next=(double)y+gap;y=F(next);if(!(next<rightY)){Thickness(points,W(i.P(10)));return points;}}throw new NotSupportedException("DAT vertical dash loop exceeds the verified buffer domain.");
    }
+   if(rightX>x&&!(F((double)F((double)x+length)+gap)>x))throw new NotSupportedException("DAT dash spacing is too small to advance at this position.");
    short firstOp=1;if(Present(i.P(11)))Hook(points,x,y,i.P(11),unit,ref firstOp);
    for(int n=0;n<=10000;n++){point(x,y,firstOp);firstOp=1;x=F((double)x+length);point(x,y,0);double next=(double)x+gap;x=F(next);if(!(next<rightX))break;if(n==10000)throw new NotSupportedException("DAT horizontal dash loop exceeds the verified buffer domain.");}
    short endOp=0;if(Present(i.P(12)))Hook(points,F((double)x-gap),y,i.P(12),unit,ref endOp);

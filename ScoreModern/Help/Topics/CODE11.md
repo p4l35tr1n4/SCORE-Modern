@@ -71,3 +71,6 @@ P14-P19 hold the file name The prefix of the file name may *NEVER* have more tha
 3) The displayed name when the item is selected will only be the first 5 letters, so if you entered HELLO1.DRW or HELLO1, then only "HELLO" will be displayed as the name of the file, even though HELLO1.DRW is being read. To avoid this confusion, it is perhaps best to limit Code11 prefixes to 5 letters, even though 6 letter prefixes are allowed and stored in the files.
 
 4) NUL characters are used internally to "pad" the file name to the end of P19.
+
+
+See [original DAT display boundaries](DAT.md) for the separately verified screen routes, resource history and safe limits.

@@ -6,7 +6,7 @@ namespace ScoreModern {
   static float F(double x){return (float)x;}
   public static List<PrimitiveTextPoint> Prepare(Item i,NativeNotationContext page,ScoreText text,NativeDatGlyphs dat,out short finalFont){
    NativeNumberFrame frame;
-   if(text==null||!NativeNumberDisplay.Prepare(i,page,out frame))
+   if(text==null||!NativeNumberDisplay.Prepare(i,page,out frame,true))
     throw new NotSupportedException("DAT number controls outside the measured route.");
    string value=NativeNumberDisplay.Value(frame.Number);
    var body=NativeNumberDisplay.TextItem(i,frame);

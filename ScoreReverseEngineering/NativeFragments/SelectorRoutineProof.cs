@@ -153,7 +153,7 @@ class SelectorRoutineProof
     {
         byte[] source=File.ReadAllBytes(path);string hash;
         using(var sha=SHA256.Create())hash=BitConverter.ToString(sha.ComputeHash(source)).Replace("-","").ToLowerInvariant();
-        if(hash!="1a21a97099b53a2b4a1a02fb19a9edee75ef6c7fe37bce71c9886222cb74d781")throw new Exception("Original executable hash mismatch");
+        if(hash!=(Environment.GetEnvironmentVariable("SCORE_REFERENCE_SHA256")??"").ToLowerInvariant())throw new Exception("Original executable hash mismatch");
         int start=0x60400+BitConverter.ToUInt16(source,0x60408)*16+0x3db6;
         byte[] code=new byte[106];Array.Copy(source,start,code,0,106);
         using(var sha=SHA256.Create())hash=BitConverter.ToString(sha.ComputeHash(code)).Replace("-","").ToLowerInvariant();

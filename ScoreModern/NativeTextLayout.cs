@@ -49,7 +49,7 @@ namespace ScoreModern {
   public NativeTextLayout PrepareLayout(Item item,string text,float staffScale,short previousFont,bool datControls){return PrepareLayout(item,text,staffScale,previousFont,datControls,false);}
   NativeTextLayout PrepareLayout(Item item,string text,float staffScale,short previousFont,bool datControls,bool originalMetrics){
    if(item.P(8)==99)text=NativeRawPostScript.Normalize(text);
-   if(datControls){int controls=0;bool missing=false;for(int q=0;q<text.Length;q++){int face,length;if(!FontControl(text,q,out face,out length))continue;controls++;face%=100;if((face==35||face==41)&&!faces.ContainsKey(face))missing=true;q+=length-1;}if(missing&&controls>1)throw new NotSupportedException("DAT missing-metric switches within one string need verification.");}
+   // Keep the measured metric staging history across each font token.
    var result=new NativeTextLayout();result.RawCharacterCount=text.Length;result.Parameters=TextParameterPreparation.Prepare(TextParameters(item),0,100,.2800000011920929f,150);
    result.Scale=TextMetricArithmetic.Prepare(result.Parameters.Horizontal,staffScale,25,3.2832999229431152f,item.P(10));
    var font=TextConverterFontState.Begin(unchecked((short)(int)item.P(8)),previousFont);float total=0;

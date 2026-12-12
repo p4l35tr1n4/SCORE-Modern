@@ -11,6 +11,7 @@ namespace ScoreModern {
   static readonly short[] Faces={0,2,98,90,92,0,94,91,93,1,1,3,0};
   static float F(double x){return (float)x;}
   internal static string Value(int number){
+   if(number==-2)return ".";
    if(number==-1)return "/";
    if(number<1000)return number.ToString(CultureInfo.InvariantCulture);
    return number==1000?":00":((char)('A'+number-1001)).ToString();
@@ -24,15 +25,18 @@ namespace ScoreModern {
    result.Prepared.Y=frame.Y;
    return result;
   }
-  public static bool Prepare(Item item,NativeNotationContext page,out NativeNumberFrame frame){
+  public static bool Prepare(Item item,NativeNotationContext page,out NativeNumberFrame frame){return Prepare(item,page,out frame,false);}
+  internal static bool Prepare(Item item,NativeNotationContext page,out NativeNumberFrame frame,bool dat){
    frame=new NativeNumberFrame();
    if(page==null||item.Code!=10)return false;
    for(int n=5;n<=15;n++)if(Single.IsNaN(item.P(n))||Single.IsInfinity(item.P(n)))return false;
-   if(item.P(16)!=0&&item.P(16)!=1)return false;for(int n=17;n<=20;n++)if(item.P(n)!=0)return false;
+   if(dat){if(!NativeDatRetainedControls.Measured(item.P(16))&&item.P(16)!=2)return false;for(int n=17;n<=20;n++)if(!NativeDatRetainedControls.Measured(item.P(n)))return false;}else{if(item.P(16)!=0&&item.P(16)!=1)return false;for(int n=17;n<=20;n++)if(item.P(n)!=0)return false;}
    int number=(int)item.P(5),font=(int)item.P(7),enclosure=(int)item.P(8);
-   if(item.P(5)<-1||item.P(5)>1026||font<0||font!=item.P(7)||font>12&&(font<1000||font>1089)||
-    item.P(8)!=enclosure||enclosure<-32768||enclosure>32767||item.P(10)!=(int)item.P(10)||
-    item.P(10)<0||item.P(10)>100||Math.Abs(item.P(9))>32767)return false;
+   bool numberValid=item.P(5)>=-1&&item.P(5)<=1026||dat&&(item.P(5)==-2||item.P(5)==1027);
+   bool fontValid=font>=0&&(font<=12||font>=1000&&font<=1089)&&(font==item.P(7)||dat&&(item.P(7)==2.5f||item.P(7)==12.5f||item.P(7)==1000.5f));
+   bool enclosureValid=enclosure>=-32768&&enclosure<=32767&&(item.P(8)==enclosure||dat&&(item.P(8)==.5f||item.P(8)==1.5f));
+   bool thicknessValid=item.P(10)==(int)item.P(10)&&item.P(10)>=0&&item.P(10)<=100||dat&&enclosure==0&&(item.P(10)==.5f||item.P(10)==1.5f||item.P(10)==-1||item.P(10)==101);
+   if(!numberValid||!fontValid||!enclosureValid||!thicknessValid||Math.Abs(item.P(9))>32767)return false;
    float size=F(item.P(6)%100);
    if(size==0)size=1;
    frame=new NativeNumberFrame{Number=number,Enclosure=enclosure,X=F((double)page.Prepared.X+item.P(15)*150),

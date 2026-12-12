@@ -57,3 +57,6 @@ P13 = Adjusts the vertical position of the number relative to its enclosure.
 P14 = Adds space between digits
 
 P15 = horizontal offset of number (and enclosed box/circle) from P3 position.
+
+
+See [original DAT display boundaries](DAT.md) for the separately verified screen routes, resource history and safe limits.

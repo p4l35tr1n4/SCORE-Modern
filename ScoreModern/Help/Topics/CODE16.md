@@ -254,3 +254,6 @@ So, to input "_00Symphony No. 6" on staff 5 at position p3=23.4, p4=20, p5=0, p6
 Additionally, to automatically CENTER the quick-input text, add 1000 to the p3 parameter.  So, to have the above text centered (i.e. shifted with p11 so that its center is at the prescribed p3 location), enter:
 
 "_00Symphony No. 6" 5 1023.4 20 0 101.3
+
+
+See [original DAT display boundaries](DAT.md) for the separately verified screen routes, resource history and safe limits.

@@ -1,8 +1,8 @@
 # SCORE Modern
 
-Windows application for legacy SCORE music engraving files. Core **0.3.67 RC3**, build **3173**; managed core DLL source **0.3.61.11**.
+Windows application for legacy SCORE music engraving files. Core **0.4.0 RC4**, build **3382**; managed Core DLL **0.3.61.11**.
 
-RC3 includes compatibility, engraving, viewport, editing and part-extraction corrections, including key and meter state, rest consolidation, cues, transposition and part resources. Legacy PAGE and SCORLAS remain available. SCOR4 differences are selected in Preferences.
+RC4 includes the latest verified DAT display, retained control, text, drawing-resource and cache corrections, alongside the existing engraving, editing, printer, PAGE and SCORLAS workflows. SCOR4 differences are selected in Preferences. The completed finite DAT verification scope excludes unavailable resource cases; it does not claim exhaustive equivalence for all original parameter combinations. The unspecified later PAGE4 4.01 transposition correction remains uncertified.
 
 ## Build
 
@@ -10,16 +10,12 @@ RC3 includes compatibility, engraving, viewport, editing and part-extraction cor
 & .\ScoreModern\Build.ps1 -OutputDirectory (Join-Path $PWD 'build')
 ```
 
-The default build compiles the core DLL from ScoreReverseEngineering/NativeFragments. This repository publishes source only. Publication sources use portable startup defaults and a generic legacy version label. Copyright and attribution notices are retained.
+The default build compiles the Core DLL from `ScoreReverseEngineering/NativeFragments`. Build the application and DLL together. Windows and the .NET Framework C# compiler are required. Licensed SCORE resources and fonts must be supplied separately.
 
-See the [technical manual](ScoreModern/TechnicalManual/README.md), [SCOR4 chapter](ScoreModern/TechnicalManual/07-scor4.md), [DLL guide](ScoreModern/TechnicalManual/06-dll-integration.md) and [API reference](ScoreModern/TechnicalManual/DLL-API.md).
+See the [Programmer's Manual](ScoreModern/TechnicalManual/README.md), [SCOR4 chapter](ScoreModern/TechnicalManual/07-scor4.md), [DLL guide](ScoreModern/TechnicalManual/06-dll-integration.md), [API reference](ScoreModern/TechnicalManual/DLL-API.md) and [DAT help](ScoreModern/Help/Topics/DAT.md).
 
-The recovered compatibility domains and remaining limits are described in the manual; RC3 does not claim exhaustive equivalence for all original parameter combinations. The unspecified later PAGE4 4.01 transposition correction remains uncertified.
+## Publication scope
 
-## Core source update — 9 December 2026
+Only Core application and Core DLL source, build inputs, documentation and source assets are published. Extension application and scripting implementation, compiled binaries, releases, user settings, fonts, licensed SCORE resources and private test captures are excluded.
 
-The application source retains the 0.3.67 RC3 / build 3173 release baseline and includes later verified recovery and compatibility corrections. This is a source update, not a new binary release.
-
-Core DLL 0.3.61.11 includes the later SCOR4 beam/stem interpolation, finite retained input-tail handling and meter-control domain corrections, in addition to the earlier height-layout and conditional-editing work. The core application also includes the corresponding DAT/vector, editing, printer/text and PAGE integration updates.
-
-Build the core application and its `ScoreModern.dll` together. Only source, build inputs, documentation and source assets are published; generated binaries, releases, user settings, fonts and SCORE data are excluded. Copyright and attribution notices are retained.
+Publication sources use portable startup defaults and a generic legacy version label. Personal identifiers, machine-specific paths and installation identity fingerprints are removed. Copyright and third-party attribution notices remain intact. Original-runtime proof programs require separately supplied resources; their installation-specific executable digest, where needed, is supplied through `SCORE_REFERENCE_SHA256` rather than distributed in source.

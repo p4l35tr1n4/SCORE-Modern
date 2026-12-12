@@ -22,3 +22,6 @@ When item hover markers are enabled, moving over the visible item shows its clic
 Enable **Strict SCORE behaviour** in **Preferences → Windows → SCORE compatibility** to use the available original rules for commands, selection and edits. Windows vectors and Type 1 rendering remain available with this preset. In the normal Windows configuration, the compatibility section offers individual choices. Consult item-specific help before changing packed numeric controls, especially when a compatibility switch controls their interpretation.
 
 See [Strict SCORE behaviour](COMPAT.md) for the effect of each compatibility setting.
+
+
+See [original DAT display boundaries](DAT.md) for the separately verified screen routes, resource history and safe limits.

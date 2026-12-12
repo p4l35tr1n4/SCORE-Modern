@@ -7,6 +7,7 @@ namespace ScoreModern {
    if(item==null||page==null)throw new ArgumentNullException();var points=new List<PrimitiveTextPoint>();
    if(item.Code==4&&item.P(5)<999){
     short type=unchecked((short)(int)Math.Truncate(item.P(7)));
+    if(type==-5&&NativeLibraryLocation.IsScor4(root))return NativeDatLines.PrintedVertical(item,page);
     if(type==0)return NativeDatLines.Straight(item,page);
     if(type<0)return NativeDatLines.Waves(item,page);
     if(type>=100)return NativeDatLines.MultiPoint(item,page);

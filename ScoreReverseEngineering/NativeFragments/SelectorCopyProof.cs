@@ -70,7 +70,7 @@ class SelectorCopyProof
         byte[] overlay = File.ReadAllBytes(args[0]), code = new byte[106];
         string sourceHash;
         using (var sha = SHA256.Create()) sourceHash = BitConverter.ToString(sha.ComputeHash(overlay)).Replace("-", "").ToLowerInvariant();
-        if (sourceHash != "1a21a97099b53a2b4a1a02fb19a9edee75ef6c7fe37bce71c9886222cb74d781")
+        if (sourceHash != (Environment.GetEnvironmentVariable("SCORE_REFERENCE_SHA256")??"").ToLowerInvariant())
             throw new Exception("This proof requires the recorded original SCORE.EXE.");
         int overlayStart = 0x60400;
         if (BitConverter.ToUInt16(overlay, overlayStart) != 0x5a4d) throw new Exception("Overlay header mismatch");

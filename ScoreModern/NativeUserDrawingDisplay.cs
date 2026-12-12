@@ -3,6 +3,7 @@ namespace ScoreModern {
  public static class NativeUserDrawingDisplay {
   public static bool Draw(Graphics graphics,Item item,NativeNotationContext page,DrawingLibrary library){
    if(page==null||library==null)return false;
+   if(item.ExternalDrawingResetCancelled)return true;
    float copies=item.P(8),outline=item.P(10);
    if((Single.IsNaN(copies)||copies< -1||copies>32767||copies!=(int)copies)||
     Single.IsNaN(outline)||outline<-32768||outline>32767||outline!=(int)outline)

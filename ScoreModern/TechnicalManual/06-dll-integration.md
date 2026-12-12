@@ -180,6 +180,6 @@ The prior 1,548 public declarations remain. Four declarations are added (two typ
 
 ## Recovery source revision — DLL 0.3.61.11
 
-Core loads `ScoreModern.dll`; SMX loads `ScoreModernX.dll`. Their assembly titles and product identities remain distinct. File/informational version 0.3.61.11 records the shared recovery changes; the stable assembly version and public calling signatures are unchanged.
+Core loads `ScoreModern.dll`. File/informational version 0.3.61.11 records the shared recovery changes; the stable assembly version and public calling signatures are unchanged.
 
 `BeamStemAdjustment.ApplyScor4Selected` retains all candidate beams, cue-matched interpolation, partial intervals and French treatment through its host caller. Intermediate stores follow the original single-precision boundaries, including the non-pop interpolation store before cue division. `InputEditInverse.Project` accepts the measured unused finite tails through P20 on key, meter and bar records; these fields do not invent new inverse-input tokens. Native text-head, printer and PAGE integration remain host responsibilities. Research-only arithmetic/flag models remain outside the DLL build list; see `ScoreReverseEngineering/NativeFragments/PRODUCTION-AND-RESEARCH.md`.

@@ -2,7 +2,7 @@ using System;using System.IO;using System.Linq;using System.Text;using System.Wi
 namespace ScoreModern {
  public sealed partial class Editor {
   Item externalDrawingNameItem;Score externalDrawingLoad;string externalDrawingLoadPath;bool externalDrawingOldBlock,externalDrawingReturnDisk;Action externalDrawingRedrawContinuation;ScreenMode externalDrawingRedrawMode;
-  static bool NeedsExternalDrawingReset(Item item){return item.Code==11&&item.P(13)==1||item.Code==15&&item.P(13)!=0;}
+  static bool NeedsExternalDrawingReset(Item item){return item.Code==11&&(item.P(13)==1||item.P(13)==2)||item.Code==15&&item.P(13)!=0;}
   // D114/D115: edit replies change the record; load-time replies change only
   // the drawing working copy. Never encode the latter into the MUS record.
   bool BeginLoadedDrawingNames(Score next,string path){
@@ -12,7 +12,7 @@ namespace ScoreModern {
   }
   bool BeginExternalDrawingRedraw(Action continuation){
    var reset=score.Items.Where(NeedsExternalDrawingReset).ToArray();if(reset.Length==0)return false;
-   foreach(var item in reset){item.ExternalDrawingResetResolved=false;item.ExternalDrawingNameOverride=null;item.ExternalPostScriptBoxOverride=null;}
+   foreach(var item in reset){item.ExternalDrawingResetResolved=false;item.ExternalDrawingResetCancelled=false;item.ExternalDrawingNameOverride=null;item.ExternalPostScriptBoxOverride=null;}
    externalDrawingRedrawContinuation=continuation;externalDrawingRedrawMode=mode;externalDrawingLoad=score;externalDrawingLoadPath=current;
    mode=ScreenMode.Main;RefreshOriginalPrintMenu();LayoutClassic();BeginExternalDrawingName(reset[0]);return true;
   }
@@ -32,6 +32,7 @@ namespace ScoreModern {
     ShowScoreDirectory(item.Code==15?"*.EPS":"*.DRW");command.Clear();command.Focus();return true;
    }
    if(item.Code==15)return SubmitOriginalPostScriptName(text);
+   if(text=="-"&&externalDrawingLoad!=null)item.ExternalDrawingResetCancelled=true;
    if(text!="-"){
     if(text.Length>24)throw new NotSupportedException("Drawing names longer than 24 bytes have not been verified against SCORE.");
     var encoding=Encoding.GetEncoding(437,EncoderFallback.ExceptionFallback,DecoderFallback.ExceptionFallback);
